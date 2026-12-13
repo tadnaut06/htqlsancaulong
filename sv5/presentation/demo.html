@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo ba kịch bản</title>
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    .stack > * + * { margin-top: 16px; }
+    .log { list-style: none; margin: 12px 0 0; padding: 0; }
+    .log li { padding: 3px 0; overflow-wrap: anywhere; }
+    .log .ok { color: var(--primary-dark, #15803d); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <strong>Demo ba kịch bản</strong>
+    <nav class="nav">
+      <a class="btn-alt" href="dashboard.html">Về tổng quan</a>
+    </nav>
+  </header>
+
+  <main class="container stack">
+    <section class="card">
+      <h2>Cách dùng</h2>
+      <p class="muted">Dữ liệu giả nằm trong bộ nhớ của trang này. Tải lại trang (F5) để về dữ liệu mẫu. Thứ tự nên chạy: (a), rồi (c), rồi (b), vì (b) hủy đặt sân #5 nên (c) không thêm dịch vụ vào đó được nữa.</p>
+      <div class="actions">
+        <button class="btn" type="button" id="run-all">Chạy cả ba (a, c, b)</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>(a) Đặt hai sân cùng khung giờ</h2>
+      <p class="muted">Ngày 22/12/2026, 10:00–12:00: sân 1 cho khách 3 (khách thường), sân 2 cho khách 4 (khách quen, giảm 10%).</p>
+      <div class="actions"><button class="btn" type="button" id="run-a">Chạy (a)</button></div>
+      <ul class="log" id="out-a" aria-live="polite"></ul>
+    </section>
+
+    <section class="card">
+      <h2>(c) Thuê vợt rồi trả (chạy trước b)</h2>
+      <p class="muted">Thêm 1 vợt thuê vào đặt sân #5 (tồn kho 10 → 9) rồi trả lại (9 → 10).</p>
+      <div class="actions"><button class="btn" type="button" id="run-c">Chạy (c)</button></div>
+      <ul class="log" id="out-c" aria-live="polite"></ul>
+    </section>
+
+    <section class="card">
+      <h2>(b) Hủy đặt sân #5</h2>
+      <p class="muted">Hủy đặt sân #5: lịch sân trống lại, kho nước suối được trả (99 → 100), có thêm một thông báo.</p>
+      <div class="actions"><button class="btn" type="button" id="run-b">Chạy (b)</button></div>
+      <ul class="log" id="out-b" aria-live="polite"></ul>
+    </section>
+  </main>
+
+  <script type="module">
+    import { bookingService, inventoryService, schedule, notifications } from '../application/container.js';
+
+    const money = n => `${new Intl.NumberFormat('vi-VN').format(n)} đ`;
+    const slotText = slots => slots.length
+      ? slots.map(s => `#${s.bookingId} ${s.startTime}–${s.endTime}`).join(', ')
+      : '(trống)';
+
+    // Mỗi kịch bản có một khung kết quả riêng; dòng xanh = đạt, dòng đỏ = sai hoặc báo lỗi.
+    function logger(id) {
+      const list = document.getElementById(id);
+      list.replaceChildren();
+      let failed = false;
+      const add = (cls, text) => {
+        const li = document.createElement('li');
+        if (cls) li.className = cls;
+        li.textContent = text;
+        list.append(li);
+      };
+      return {
+        info: text => add('muted', text),
+        check(label, actual, expected, fmt = String) {
+          const good = actual === expected;
+          if (!good) failed = true;
+          add(good ? 'ok' : 'error', `${good ? '✔' : '✘'} ${label}: ${fmt(actual)}${good ? '' : ` (mong đợi ${fmt(expected)})`}`);
+        },
+        step(label, fn) {
+          try {
+            return fn();
+          } catch (e) {
+            failed = true;
+            add('error', `✘ ${label}: ${e.message}`);
+            return null;
+          }
+        },
+        expectError(label, fn, message) {
+          try {
+            fn();
+            failed = true;
+            add('error', `✘ ${label}: đáng lẽ phải báo lỗi`);
+          } catch (e) {
+            const good = e.message === message;
+            if (!good) failed = true;
+            add(good ? 'ok' : 'error', `${good ? '✔' : '✘'} ${label}: báo lỗi "${e.message}"`);
+          }
+        },
+        hint(text) {
+          if (failed) add('muted', text);
+        }
+      };
+    }
+
+    function runA() {
+      const log = logger('out-a');
+      const make = (label, customerId, courtId, expectedFee) => {
+        const booking = log.step(label, () => bookingService.createBooking({
+          customerId, courtId, date: '2026-12-22', startTime: '10:00', endTime: '12:00', note: ''
+        }));
+        if (!booking) return;
+        log.info(`${label}: đã tạo đặt sân #${booking.booking_id}, trạng thái ${booking.status}`);
+        log.check(`Tiền sân (${label})`, booking.court_fee, expectedFee, money);
+      };
+      make('Sân 1, khách 3', 3, 1, 120000);
+      make('Sân 2, khách 4', 4, 2, 108000);
+      log.info(`Lịch sân 1 ngày 22/12: ${slotText(schedule.busySlots(1, '2026-12-22'))}`);
+      log.info(`Lịch sân 2 ngày 22/12: ${slotText(schedule.busySlots(2, '2026-12-22'))}`);
+      log.info(`Thông báo mới nhất: ${notifications.messages.at(-1) ?? '(chưa có)'}`);
+      log.hint('Nếu báo trùng giờ: kịch bản (a) đã chạy rồi. Tải lại trang (F5) để về dữ liệu mẫu.');
+    }
+
+    function runC() {
+      const log = logger('out-c');
+      log.check('Tồn kho vợt thuê trước khi thêm', inventoryService.getStock(3), 10);
+      const line = log.step('Thêm 1 vợt vào đặt sân #5', () => inventoryService.addService(5, 3, 1));
+      if (line) {
+        log.info(`Dòng dịch vụ #${line.booking_service_id}: ${line.quantity} × ${money(line.unit_price)}`);
+        log.check('Tồn kho sau khi thêm', inventoryService.getStock(3), 9);
+        const returned = log.step('Trả 1 vợt', () => inventoryService.returnRental(line.booking_service_id, 1));
+        if (returned) {
+          log.check('Số đã trả của dòng', returned.returned_quantity, 1);
+          log.check('Tồn kho sau khi trả', inventoryService.getStock(3), 10);
+        }
+        log.expectError('Trả thêm lần nữa', () => inventoryService.returnRental(line.booking_service_id, 1),
+          'Số lượng trả vượt quá số chưa trả (còn 0)');
+      }
+      log.hint('Nếu báo đã hủy: kịch bản (b) đã chạy trước. Tải lại trang (F5), chạy (c) rồi mới chạy (b).');
+    }
+
+    function runB() {
+      const log = logger('out-b');
+      const hasBooking5 = () => schedule.busySlots(1, '2026-12-21').some(s => s.bookingId === 5);
+      log.check('Tồn kho nước suối trước khi hủy', inventoryService.getStock(1), 99);
+      log.info(`Lịch sân 1 ngày 21/12 trước khi hủy: ${slotText(schedule.busySlots(1, '2026-12-21'))}`);
+      const messagesBefore = notifications.messages.length;
+      const cancelled = log.step('Hủy đặt sân #5', () => bookingService.cancel(5));
+      if (cancelled !== null) {
+        log.check('Trạng thái đặt sân #5', bookingService.getBooking(5).status, 'CANCELLED');
+        log.check('Lịch sân 1 còn khung của #5', hasBooking5(), false, v => (v ? 'còn' : 'đã trống'));
+        log.info(`Lịch sân 1 ngày 21/12 sau khi hủy: ${slotText(schedule.busySlots(1, '2026-12-21'))}`);
+        log.check('Tồn kho nước suối sau khi hủy', inventoryService.getStock(1), 100);
+        log.check('Số thông báo mới', notifications.messages.length - messagesBefore, 1);
+        log.info(`Thông báo mới nhất: ${notifications.messages.at(-1) ?? '(chưa có)'}`);
+      }
+      log.hint('Nếu báo không thể chuyển từ "Đã hủy": kịch bản (b) đã chạy rồi. Tải lại trang (F5) để về dữ liệu mẫu.');
+    }
+
+    document.getElementById('run-a').addEventListener('click', runA);
+    document.getElementById('run-b').addEventListener('click', runB);
+    document.getElementById('run-c').addEventListener('click', runC);
+    document.getElementById('run-all').addEventListener('click', () => { runA(); runC(); runB(); });
+  </script>
+</body>
+</html>
+<!-- EOF presentation/demo.html -->
