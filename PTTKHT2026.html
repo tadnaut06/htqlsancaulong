@@ -1,0 +1,3084 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Lý Sân Cầu Lông — Cầu Lông Pro (Bản Gộp Đầy Đủ SV1–SV5)</title>
+  <style>
+    :root {
+      --primary: #15803d;
+      --primary-hover: #166534;
+      --primary-soft: #dcfce7;
+      --primary-border: #86efac;
+      --sidebar-bg: #0f172a;
+      --sidebar-hover: rgba(255, 255, 255, 0.08);
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --navy-mid: #1e3a8a;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.16);
+    }
+
+    body[data-theme="blue"] {
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --primary-border: #93c5fd;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, system-ui, -apple-system, Arial, sans-serif; }
+    body { background: var(--bg-page); color: var(--text); font-size: 14px; line-height: 1.45; }
+
+    /* ==================== APP SHELL & SIDEBAR ==================== */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 265px; background: var(--sidebar-bg); color: #fff;
+      display: flex; flex-direction: column; padding: 18px 14px; flex-shrink: 0;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 11px; padding: 4px 8px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 12px;
+    }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px; background: var(--primary);
+      display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #fff;
+      flex-shrink: 0; transition: background 0.15s;
+    }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 11.5px; color: #94a3b8; }
+
+    .nav-menu { display: flex; flex-direction: column; gap: 2px; }
+    .nav-group-label {
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.7px;
+      color: #64748b; padding: 12px 10px 5px; font-weight: 700;
+    }
+    .nav-item {
+      width: 100%; text-align: left; background: transparent; border: none; color: #cbd5e1;
+      padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 13.5px;
+      display: flex; align-items: center; gap: 10px; transition: 0.15s;
+    }
+    .nav-item:hover:not(.disabled) { background: var(--sidebar-hover); color: #fff; }
+    .nav-item.active { background: var(--primary); color: #fff; font-weight: 600; }
+    .nav-item.disabled { opacity: 0.45; cursor: not-allowed; }
+    .nav-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+      opacity: 0.75; flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .theme-switcher { display: flex; flex-direction: column; gap: 6px; }
+    .theme-label { font-size: 11.5px; color: #94a3b8; }
+    .theme-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .theme-btn {
+      padding: 6px 8px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05); color: #cbd5e1; font-size: 12px; cursor: pointer;
+      transition: 0.15s;
+    }
+    .theme-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+
+    .user-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px;
+      border-radius: 9px; background: rgba(255, 255, 255, 0.06);
+    }
+    .user-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--primary);
+      display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff;
+      flex-shrink: 0; transition: background 0.15s;
+    }
+    .user-name { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-role { font-size: 11px; color: #94a3b8; }
+    .logout-btn {
+      padding: 5px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08); color: #e2e8f0; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; flex-shrink: 0; transition: 0.15s;
+    }
+    .logout-btn:hover { background: var(--red); border-color: var(--red); color: #fff; }
+
+    /* ==================== MAIN CONTENT & PAGE HEADER ==================== */
+    .main-content { flex: 1; min-width: 0; padding: 24px 28px 40px; max-width: 1440px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .page-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 16px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .page-header h1 { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.2px; }
+    .subtitle { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* ==================== BUTTONS & FORM CONTROLS ==================== */
+    .btn {
+      padding: 9px 15px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: 0.15s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: #f1f5f9; }
+    .btn-amber { background: var(--amber-soft); color: #92400e; border-color: #fde68a; }
+    .btn-amber:hover:not(:disabled) { background: #fde68a; }
+    .btn-danger { background: var(--red-soft); color: #991b1b; border-color: #fecaca; }
+    .btn-danger:hover:not(:disabled) { background: #fecaca; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-full { width: 100%; }
+
+    input, select, textarea {
+      padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 13px; background: #fff; color: var(--text); outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    textarea { resize: vertical; }
+
+    /* ==================== KPI & CARDS ==================== */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .kpi-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; border-top: 3px solid var(--primary); box-shadow: var(--shadow-sm);
+    }
+    .kpi-card.navy { border-top-color: var(--navy-mid); }
+    .kpi-card.amber { border-top-color: var(--amber); }
+    .kpi-card.red { border-top-color: var(--red); }
+    .kpi-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+    .kpi-value { font-size: 25px; font-weight: 800; color: var(--text); margin: 6px 0 4px; }
+    .kpi-sub { font-size: 12px; color: var(--primary); font-weight: 600; }
+    .kpi-sub.warn { color: var(--red); }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px; margin-bottom: 18px; box-shadow: var(--shadow-sm);
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .card-header h2 { font-size: 15.5px; font-weight: 700; color: var(--text); }
+    .hint { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .two-col { display: grid; grid-template-columns: 1.65fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .two-col .card { margin-bottom: 0; }
+    .split { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; align-items: start; }
+    .sv4-grid { display: grid; grid-template-columns: 1fr 1fr 1.05fr; gap: 18px; align-items: start; }
+    .sticky { position: sticky; top: 20px; }
+
+    /* ==================== FILTERS & FORMS ==================== */
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .inline-label { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .form-group label { font-size: 12px; font-weight: 700; color: var(--text); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pick-group { margin-bottom: 0; }
+    .switch-row {
+      display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;
+      padding: 9px 12px; background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 12px; cursor: pointer;
+    }
+    .checkbox-wrap { justify-content: flex-end; padding-bottom: 8px; }
+    .checkbox-label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+
+    /* ==================== BADGES & TABLES ==================== */
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 99px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .badge-green { background: var(--primary-soft); color: var(--primary-hover); }
+    .badge-blue { background: var(--blue-soft); color: var(--navy-mid); }
+    .badge-std { background: #eff6ff; color: var(--navy-mid); }
+    .badge-amber { background: var(--amber-soft); color: #92400e; }
+    .badge-red { background: var(--red-soft); color: #991b1b; }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; padding: 10px 12px; background: #f1f5f9;
+      color: var(--text); font-weight: 700; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr.clickable:hover { background: #f8fafc; cursor: pointer; }
+    tbody tr.selected-row { background: var(--primary-soft); }
+    .text-right { text-align: right; }
+    .actions-cell { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+
+    /* ==================== SV1: LIVE COURTS & STOCK ALERTS ==================== */
+    .court-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .court-tile {
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      background: #fff; display: flex; flex-direction: column; gap: 5px;
+      cursor: pointer; transition: 0.15s;
+    }
+    .court-tile:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .court-tile.playing { border-left: 4px solid var(--blue); background: #f8fbff; }
+    .court-tile.free { border-left: 4px solid var(--primary); background: #f7fdf9; }
+    .court-tile.booked { border-left: 4px solid var(--amber); background: #fffdf5; }
+    .court-tile.maint { border-left: 4px solid var(--red); background: #fefafa; }
+    .court-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .court-code { font-weight: 800; font-size: 14px; color: var(--text); }
+    .court-meta { font-size: 12px; color: var(--text-muted); }
+
+    .alert-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px;
+    }
+    .alert-item:last-child { margin-bottom: 0; }
+    .alert-item strong { font-size: 13px; display: block; }
+    .alert-item span { font-size: 12px; color: var(--text-muted); }
+
+    /* ==================== LEGEND & SCHEDULE GRID (SV1 / SV2) ==================== */
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; align-items: center; margin-bottom: 12px; }
+    .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: 5px; vertical-align: middle; }
+    .dot-free { background: var(--primary-soft); border: 1px solid var(--primary); }
+    .dot-booked { background: var(--blue-soft); border: 1px solid var(--blue); }
+    .dot-pending { background: var(--amber-soft); border: 1px solid var(--amber); }
+    .dot-maint { background: var(--red-soft); border: 1px solid var(--red); }
+
+    .schedule-wrap { overflow-x: auto; }
+    .schedule-table th, .schedule-table td {
+      text-align: center; border: 1px solid var(--border); padding: 6px 5px; font-size: 11.5px; min-width: 70px;
+    }
+    .schedule-table th:first-child, .schedule-table td:first-child {
+      text-align: left; min-width: 148px; position: sticky; left: 0; background: #fff; z-index: 2; font-weight: 700;
+    }
+    .schedule-table thead th:first-child { background: #f1f5f9; z-index: 3; }
+
+    .slot {
+      border-radius: 6px; padding: 6px 4px; font-size: 11px; font-weight: 700;
+      cursor: pointer; transition: 0.12s; display: block; width: 100%; border: 1px solid transparent;
+    }
+    .slot-free { background: var(--primary-soft); color: var(--primary-hover); border-style: dashed; border-color: var(--primary-border); }
+    .slot-free:hover { background: var(--primary); color: #fff; }
+    .slot-booked { background: var(--blue-soft); color: var(--navy-mid); }
+    .slot-pending { background: var(--amber-soft); color: #92400e; }
+    .slot-maint { background: var(--red-soft); color: #991b1b; cursor: not-allowed; }
+    .slot-selected { outline: 2px solid var(--text); background: var(--primary); color: #fff; }
+
+    .info-banner {
+      margin-top: 12px; padding: 12px 14px; border-radius: 9px;
+      background: #eff6ff; border: 1px solid #bfdbfe;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    /* ==================== ALERTS, STRIP & SUMMARY (SV3) ==================== */
+    .alert-error {
+      padding: 10px 12px; border-radius: 8px; background: var(--red-soft);
+      color: #991b1b; font-size: 12.5px; font-weight: 600; margin-bottom: 10px;
+    }
+    .alert-ok {
+      padding: 10px 12px; border-radius: 8px; background: var(--primary-soft);
+      color: var(--primary-hover); font-size: 12.5px; font-weight: 600; margin-bottom: 10px;
+    }
+    .alert-warn {
+      padding: 10px 12px; border-radius: 8px; background: var(--amber-soft);
+      color: #92400e; font-size: 12.5px; font-weight: 600; margin-bottom: 10px;
+    }
+    .hidden { display: none !important; }
+
+    .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+    .strip-slot {
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 6px;
+      text-align: center; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .strip-slot small { display: block; font-weight: 500; font-size: 10.5px; margin-top: 2px; }
+    .demo-card { border-style: dashed; border-color: #94a3b8; background: #f8fafc; }
+
+    .summary-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13.5px;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row.total { font-size: 16px; font-weight: 800; color: var(--text); padding-top: 10px; }
+
+    .detail-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .detail-grid .card { margin-bottom: 0; }
+    .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-bottom: 14px; }
+    .kv-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .kv-val { font-size: 13.5px; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .action-bar { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+    /* ==================== SV4: DỊCH VỤ & THANH TOÁN ==================== */
+    .pos-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid var(--border);
+    }
+    .pos-item:last-child { border-bottom: none; }
+    .pos-item small { color: var(--text-muted); display: block; font-size: 12px; }
+    .qty-ctrl { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    #sv4-msg { min-height: 20px; color: var(--red); font-size: 12.5px; font-weight: 600; margin-top: 8px; }
+    #sv4-rcp { margin-top: 10px; font-size: 13px; font-weight: 600; }
+
+    /* ==================== SV5: BÁO CÁO DOANH THU (từ report.html) ==================== */
+    .rep-chart { display: flex; flex-direction: column; gap: 10px; }
+    .rep-bar-row { display: grid; grid-template-columns: 110px 1fr 130px; gap: 12px; align-items: center; font-size: 13px; }
+    .rep-bar-track { height: 22px; background: #f1f5f9; border-radius: 6px; overflow: hidden; display: flex; }
+    .rep-bar-court { background: var(--primary); height: 100%; transition: width 0.25s; }
+    .rep-bar-serv { background: var(--blue); height: 100%; transition: width 0.25s; }
+    .rep-bar-val { text-align: right; font-weight: 700; }
+
+    /* ==================== DEMO BA KỊCH BẢN (từ demo.html) ==================== */
+    .demo-log { list-style: none; margin: 12px 0 0; padding: 10px 12px; background: #f8fafc; border-radius: 8px; border: 1px solid var(--border); }
+    .demo-log:empty { display: none; }
+    .demo-log li { padding: 3px 0; font-size: 13px; overflow-wrap: anywhere; }
+    .demo-log .ok { color: var(--primary); font-weight: 600; }
+    .demo-log .error { color: var(--red); font-weight: 600; }
+    .demo-log .muted { color: var(--text-muted); }
+
+    /* ==================== MÀN ĐĂNG NHẬP (từ login.html) ==================== */
+    .login-screen {
+      position: fixed; inset: 0; z-index: 300; background: var(--bg-page);
+      display: grid; place-items: center; padding: 16px;
+    }
+    .login-box {
+      width: 100%; max-width: 410px; background: #fff; border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px 26px; box-shadow: var(--shadow-md);
+    }
+    .login-box h1 { font-size: 21px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+    .demo-acc-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .demo-pill {
+      padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: #f8fafc;
+      font-size: 11.5px; cursor: pointer; color: var(--text); font-weight: 600;
+    }
+    .demo-pill:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+    /* ==================== MODALS & TOAST ==================== */
+    .modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; }
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.55); }
+    .modal-box {
+      position: relative; background: #fff; border-radius: 14px; width: 100%; max-width: 520px;
+      padding: 20px 22px; box-shadow: var(--shadow-md);
+    }
+    .modal-scroll { max-height: 90vh; overflow-y: auto; }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .modal-header h3 { font-size: 16px; color: var(--text); }
+    .icon-btn {
+      background: transparent; border: none; font-size: 22px; line-height: 1;
+      color: var(--text-muted); cursor: pointer; padding: 2px 6px; border-radius: 6px;
+    }
+    .icon-btn:hover { background: #f1f5f9; color: var(--text); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; z-index: 200;
+      background: var(--sidebar-bg); color: #fff; padding: 12px 18px;
+      border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: var(--shadow-md);
+      border-left: 4px solid var(--primary);
+    }
+
+    @media (max-width: 1140px) {
+      .kpi-grid, .court-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col, .split, .detail-grid, .sv4-grid { grid-template-columns: 1fr; }
+      .sticky { position: static; }
+    }
+    @media (max-width: 780px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .main-content { padding: 16px; }
+      .rep-bar-row { grid-template-columns: 85px 1fr 100px; }
+    }
+  </style>
+</head>
+<body data-theme="green">
+  <!-- ==================== MÀN HÌNH ĐĂNG NHẬP (login.html + dashboard.html + booking.html) ==================== -->
+  <div id="login-screen" class="login-screen hidden">
+    <main class="login-box">
+      <h1>Đăng nhập Cầu Lông Pro</h1>
+      <p class="subtitle" style="margin-bottom:14px;">Hệ thống quản lý &amp; đặt sân cầu lông hợp nhất</p>
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="login-identifier">Email hoặc số điện thoại</label>
+          <input id="login-identifier" type="text" autocomplete="username" value="admin@demo.vn" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Mật khẩu</label>
+          <input id="login-password" type="password" autocomplete="current-password" value="123456" />
+        </div>
+        <div id="login-error" class="alert-error hidden" role="alert"></div>
+        <button class="btn btn-primary btn-full" type="submit">Đăng nhập</button>
+      </form>
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+        <p class="hint">Tài khoản demo (mật khẩu chung: <b>123456</b> — nhấn để điền nhanh):</p>
+        <div class="demo-acc-pills">
+          <button type="button" class="demo-pill" onclick="fillDemoLogin('admin@demo.vn')">admin@demo.vn (Quản trị)</button>
+          <button type="button" class="demo-pill" onclick="fillDemoLogin('staff@demo.vn')">staff@demo.vn (Nhân viên)</button>
+          <button type="button" class="demo-pill" onclick="fillDemoLogin('khach@demo.vn')">khach@demo.vn (Khách thường)</button>
+          <button type="button" class="demo-pill" onclick="fillDemoLogin('quen@demo.vn')">quen@demo.vn (Khách quen -10%)</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Thanh điều hướng trái đồng bộ đầy đủ SV1 – SV5 + Demo -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">CL</div>
+        <div>
+          <div class="brand-title">Cầu Lông Pro</div>
+          <div class="brand-sub">Quản lý sân cầu lông</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="sidebar-nav">
+        <div class="nav-group-label staff-only">TỔNG QUAN</div>
+        <button class="nav-item active staff-only" type="button" data-view="dashboard">
+          <span class="nav-dot"></span> Tổng quan
+        </button>
+        <button class="nav-item" type="button" data-view="search">
+          <span class="nav-dot"></span> Tra cứu sân trống
+        </button>
+
+        <div class="nav-group-label staff-only">SÂN &amp; BẢNG GIÁ</div>
+        <button class="nav-item staff-only" type="button" data-view="courts">
+          <span class="nav-dot"></span> Quản lý sân &amp; lịch sân
+        </button>
+        <button class="nav-item staff-only" type="button" data-view="pricing">
+          <span class="nav-dot"></span> Quản lý bảng giá
+        </button>
+
+        <div class="nav-group-label">VẬN HÀNH &amp; BÁO CÁO</div>
+        <button class="nav-item" type="button" data-view="book">
+          <span class="nav-dot"></span> Đặt sân
+        </button>
+        <button class="nav-item" type="button" data-view="detail">
+          <span class="nav-dot"></span> Chi tiết phiên đặt sân
+        </button>
+        <button class="nav-item staff-only" type="button" data-view="service">
+          <span class="nav-dot"></span> Dịch vụ &amp; thanh toán
+        </button>
+        <button class="nav-item staff-only" type="button" data-view="report">
+          <span class="nav-dot"></span> Báo cáo doanh thu
+        </button>
+
+        <div class="nav-group-label staff-only">KIỂM THỬ HỆ THỐNG</div>
+        <button class="nav-item staff-only" type="button" data-view="demo">
+          <span class="nav-dot"></span> Demo ba kịch bản
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="theme-switcher">
+          <span class="theme-label">Màu giao diện:</span>
+          <div class="theme-btns">
+            <button type="button" class="theme-btn active" data-theme="green">Xanh lá</button>
+            <button type="button" class="theme-btn" data-theme="blue">Xanh dương</button>
+          </div>
+        </div>
+        <div class="user-card">
+          <div class="user-info">
+            <div class="avatar" id="ui-user-avatar">QB</div>
+            <div style="min-width:0;">
+              <div class="user-name" id="ui-user-name">Lê Quốc Bảo</div>
+              <div class="user-role" id="ui-user-role">Quản trị viên</div>
+            </div>
+          </div>
+          <button type="button" class="logout-btn" id="btn-logout" title="Đăng xuất / Đổi tài khoản">Đăng xuất</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Nội dung chính -->
+    <main class="main-content">
+      <!-- ==================== MÀN HÌNH 1 (SV1): TỔNG QUAN ==================== -->
+      <section id="view-dashboard" class="view active">
+        <header class="page-header">
+          <div>
+            <h1>Tổng quan vận hành hôm nay</h1>
+            <p class="subtitle">Chủ nhật, 20/12/2026 • Loại ngày áp dụng giá: Cuối tuần (đồng bộ trực tiếp SV1–SV5).</p>
+          </div>
+          <div class="header-actions">
+            <label class="inline-label" for="dash-clock">Giờ mô phỏng 20/12:</label>
+            <select id="dash-clock" class="bk-clock"></select>
+            <button class="btn btn-secondary" type="button" onclick="switchView('search')">Tra cứu sân trống</button>
+            <button class="btn btn-primary" type="button" onclick="openQuickBook()">+ Tạo phiếu đặt sân nhanh</button>
+          </div>
+        </header>
+
+        <div class="kpi-grid" id="dash-kpis"></div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h2 id="dash-court-title">Trạng thái cụm sân trực tiếp</h2>
+              <span class="badge badge-std">Cập nhật tự động</span>
+            </div>
+            <div class="court-grid" id="dash-courts"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Cảnh báo tồn kho sắp hết</h2>
+              <span class="badge badge-red">Cần nhập thêm</span>
+            </div>
+            <div id="dash-alerts"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Danh sách phiếu đặt sân cần theo dõi trong ngày</h2>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="switchView('detail')">
+              Xem toàn bộ phiên đặt sân
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã đặt sân</th>
+                  <th>Khách hàng (Hạng)</th>
+                  <th>Sân</th>
+                  <th>Khung giờ</th>
+                  <th>Tiền sân</th>
+                  <th>Trạng thái</th>
+                  <th>Thanh toán</th>
+                  <th class="text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="dash-bookings"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MÀN HÌNH 2 (SV1): TRA CỨU SÂN TRỐNG ==================== -->
+      <section id="view-search" class="view">
+        <header class="page-header">
+          <div>
+            <h1>Danh sách sân &amp; Tra cứu lịch trống nhanh</h1>
+            <p class="subtitle">Lọc nhanh sân trống theo ngày, loại sân, buổi và đối chiếu bảng giá áp dụng hiện hành.</p>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="openQuickBook()">+ Đặt sân mới</button>
+        </header>
+
+        <div class="card">
+          <div class="filters">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="sr-date">Ngày đặt sân</label>
+              <input id="sr-date" type="date" value="2026-12-20" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="sr-type">Loại sân</label>
+              <select id="sr-type">
+                <option value="ALL">Tất cả loại sân (Thường &amp; VIP)</option>
+                <option value="STANDARD">Sân tiêu chuẩn</option>
+                <option value="VIP">Sân VIP</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="sr-period">Khung giờ ưu tiên</label>
+              <select id="sr-period">
+                <option value="EVENING">Buổi tối (17:00 – 22:00)</option>
+                <option value="MORNING">Buổi sáng (05:00 – 12:00)</option>
+                <option value="AFTERNOON">Buổi chiều (12:00 – 17:00)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="sr-query">Tìm nhanh (Mã sân / Tên)</label>
+              <input id="sr-query" type="text" placeholder="VD: S04 hoặc VIP..." />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 id="sr-matrix-title">Bảng tra cứu lịch trống nhanh</h2>
+            <span class="badge badge-green">Chọn ô trống để đặt ngay</span>
+          </div>
+          <div class="legend">
+            <span><i class="dot dot-free"></i> Còn trống (nhấn để đặt)</span>
+            <span><i class="dot dot-pending"></i> Chờ xác nhận</span>
+            <span><i class="dot dot-booked"></i> Đã xác nhận / Đang sử dụng</span>
+            <span><i class="dot dot-maint"></i> Đang bảo trì / Khóa</span>
+          </div>
+          <div class="schedule-wrap">
+            <table class="schedule-table" id="sr-matrix"></table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Danh sách sân &amp; Mức giá tham chiếu hiện hành</h2>
+            <span class="hint" id="sr-ref-meta"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã sân</th>
+                  <th>Tên sân</th>
+                  <th>Loại sân</th>
+                  <th>Giá giờ thường</th>
+                  <th>Giá giờ cao điểm (17:00–21:00)</th>
+                  <th>Trạng thái</th>
+                  <th class="text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="sr-ref-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MÀN HÌNH 3 (SV2): QUẢN LÝ SÂN & LỊCH SÂN ==================== -->
+      <section id="view-courts" class="view">
+        <header class="page-header">
+          <div>
+            <h1>Quản lý sân &amp; lịch sân theo ngày</h1>
+            <p class="subtitle">Quản lý danh mục sân cầu lông, trạng thái vận hành và theo dõi lịch trống theo từng khung giờ.</p>
+          </div>
+          <button id="btnAddCourt" class="btn btn-primary" type="button">+ Thêm sân mới</button>
+        </header>
+
+        <div class="kpi-grid" id="courtKpis"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Danh mục sân cầu lông</h2>
+            <div class="filters">
+              <input id="searchCourt" type="text" placeholder="Tìm theo mã sân, tên sân..." />
+              <select id="filterCourtType">
+                <option value="ALL">Tất cả loại sân</option>
+                <option value="STANDARD">Sân tiêu chuẩn</option>
+                <option value="VIP">Sân VIP</option>
+              </select>
+              <select id="filterCourtStatus">
+                <option value="ALL">Tất cả trạng thái</option>
+                <option value="ACTIVE">Đang hoạt động</option>
+                <option value="MAINTENANCE">Đang bảo trì</option>
+                <option value="INACTIVE">Ngừng hoạt động</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã sân</th>
+                  <th>Tên sân</th>
+                  <th>Loại sân</th>
+                  <th>Trạng thái</th>
+                  <th>Mô tả kỹ thuật</th>
+                  <th class="text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="courtsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Lưới lịch sân trong ngày (05:00 – 22:00)</h2>
+              <p class="hint">Chọn ô <b>Trống</b> để tra nhanh đơn giá hiện hành; chọn ô <b>Đã đặt</b> để xem chi tiết phiên đặt sân.</p>
+            </div>
+            <div class="filters">
+              <label class="inline-label" for="scheduleDate">Ngày xem lịch:</label>
+              <input id="scheduleDate" type="date" value="2026-12-20" />
+              <select id="scheduleDayType">
+                <option value="WEEKDAY">Ngày thường (Thứ 2 – Thứ 6)</option>
+                <option value="WEEKEND" selected>Cuối tuần (Thứ 7 – Chủ nhật)</option>
+                <option value="HOLIDAY">Ngày lễ</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="legend">
+            <span><i class="dot dot-free"></i> Trống (có thể đặt)</span>
+            <span><i class="dot dot-booked"></i> Đã xác nhận / Đang chơi</span>
+            <span><i class="dot dot-pending"></i> Chờ xác nhận</span>
+            <span><i class="dot dot-maint"></i> Khóa bảo trì / Ngừng hoạt động</span>
+          </div>
+
+          <div class="schedule-wrap">
+            <table class="schedule-table" id="scheduleGrid"></table>
+          </div>
+          <div id="slotDetailBanner" class="info-banner hidden"></div>
+        </div>
+      </section>
+
+      <!-- ==================== MÀN HÌNH 4 (SV2): QUẢN LÝ BẢNG GIÁ ==================== -->
+      <section id="view-pricing" class="view">
+        <header class="page-header">
+          <div>
+            <h1>Quản lý bảng giá sân</h1>
+            <p class="subtitle">Thiết lập đơn giá thuê sân theo từng sân, loại ngày và khung giờ. Hệ thống tự động kiểm tra chống chồng lấn khung giờ.</p>
+          </div>
+          <button id="btnAddRule" class="btn btn-primary" type="button">+ Thêm quy tắc giá</button>
+        </header>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Danh sách quy tắc bảng giá</h2>
+            <div class="filters">
+              <select id="filterRuleCourt">
+                <option value="ALL">Tất cả các sân</option>
+              </select>
+              <select id="filterRuleDay">
+                <option value="ALL">Tất cả loại ngày</option>
+                <option value="WEEKDAY">Ngày thường (Thứ 2 – Thứ 6)</option>
+                <option value="WEEKEND">Cuối tuần (Thứ 7 – Chủ nhật)</option>
+                <option value="HOLIDAY">Ngày lễ</option>
+              </select>
+              <select id="filterRuleActive">
+                <option value="ALL">Tất cả trạng thái</option>
+                <option value="true">Đang áp dụng</option>
+                <option value="false">Tạm ngưng</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã quy tắc</th>
+                  <th>Sân áp dụng</th>
+                  <th>Loại ngày</th>
+                  <th>Khung giờ áp dụng</th>
+                  <th>Đơn giá / giờ</th>
+                  <th>Trạng thái</th>
+                  <th class="text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="pricingTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MÀN HÌNH 5 (SV3): ĐẶT SÂN ==================== -->
+      <section id="view-book" class="view">
+        <header class="page-header">
+          <div>
+            <h1>Đặt sân</h1>
+            <p class="subtitle">Chọn sân, ngày, khung giờ; hệ thống kiểm tra trùng lịch, tính tiền theo bảng giá và yêu cầu đặt cọc.</p>
+          </div>
+          <div class="header-actions">
+            <label class="inline-label" for="bk-clock">Giờ mô phỏng 20/12:</label>
+            <select id="bk-clock" class="bk-clock"></select>
+            <button class="btn btn-primary" type="button" onclick="SV3.newBooking()">+ Đặt sân mới</button>
+          </div>
+        </header>
+
+        <div class="split">
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <h2>Thông tin đặt sân</h2>
+                <span class="badge badge-std" id="bk-dayType"></span>
+              </div>
+              <label class="switch-row" id="bk-proxy-row">
+                <input type="checkbox" id="bk-proxy" checked />
+                Nhân viên đặt hộ khách (bỏ chọn để xem chế độ khách tự đặt)
+              </label>
+              <div id="bk-customer"></div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="bk-date">Ngày chơi</label>
+                  <input type="date" id="bk-date" value="2026-12-20" />
+                </div>
+                <div class="form-group">
+                  <label for="bk-court">Sân</label>
+                  <select id="bk-court"></select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="bk-start">Giờ bắt đầu</label>
+                  <select id="bk-start"></select>
+                </div>
+                <div class="form-group">
+                  <label for="bk-end">Giờ kết thúc</label>
+                  <select id="bk-end"></select>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="bk-note">Ghi chú (không bắt buộc)</label>
+                <input type="text" id="bk-note" placeholder="Ví dụ: cần mượn thêm 2 vợt" />
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 id="bk-stripTitle">Lịch sân</h2>
+                <span class="hint">Nhấn ô trống để chọn giờ</span>
+              </div>
+              <div class="legend">
+                <span><i class="dot dot-free"></i> Trống</span>
+                <span><i class="dot dot-booked"></i> Đã đặt / Đang chơi</span>
+                <span><i class="dot dot-pending"></i> Chờ xác nhận</span>
+                <span><i class="dot dot-maint"></i> Khóa</span>
+              </div>
+              <div class="strip" id="bk-strip"></div>
+            </div>
+
+            <div class="card demo-card">
+              <div class="card-header"><h2>Thử nghiệm các nhánh (chỉ dùng khi demo)</h2></div>
+              <button class="btn btn-secondary" type="button" id="bk-race">Mô phỏng: có người đặt trùng khi bấm xác nhận</button>
+            </div>
+          </div>
+          <div class="sticky" id="bk-panel"></div>
+        </div>
+      </section>
+
+      <!-- ==================== MÀN HÌNH 6 (SV3): CHI TIẾT PHIÊN ĐẶT SÂN ==================== -->
+      <section id="view-detail" class="view">
+        <header class="page-header">
+          <div>
+            <h1>Chi tiết phiên đặt sân</h1>
+            <p class="subtitle">Theo dõi trạng thái, tiền sân, cọc, dịch vụ; xác nhận, check-in, đổi lịch, hủy lịch.</p>
+          </div>
+          <div class="header-actions">
+            <label class="inline-label" for="bk-clock2">Giờ mô phỏng 20/12:</label>
+            <select id="bk-clock2" class="bk-clock"></select>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="form-group pick-group">
+            <label for="bk-pick">Chọn phiên đặt sân</label>
+            <select id="bk-pick"></select>
+          </div>
+        </div>
+
+        <div id="bk-detail"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Tất cả phiên đặt sân</h2>
+            <span class="badge badge-std" id="bk-count"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã phiên</th>
+                  <th>Khách hàng</th>
+                  <th>Sân</th>
+                  <th>Ngày &amp; giờ</th>
+                  <th>Tiền sân</th>
+                  <th>Trạng thái</th>
+                  <th>Tiền cọc / Đã trả</th>
+                </tr>
+              </thead>
+              <tbody id="bk-list"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MÀN HÌNH 7 (SV4): DỊCH VỤ & THANH TOÁN ==================== -->
+      <section id="view-service" class="view">
+        <header class="page-header">
+          <div>
+            <h1>Đơn dịch vụ &amp; Thanh toán</h1>
+            <p class="subtitle">Gọi nước, ống cầu, thuê vợt gắn theo phiên đang chơi; kiểm tra trả vợt và xác nhận thanh toán tất toán.</p>
+          </div>
+        </header>
+
+        <div class="sv4-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2>Phiên đặt sân &amp; Sản phẩm</h2>
+            </div>
+            <div class="form-group">
+              <label for="sv4-bk">Chọn phiên đang chơi / chưa tất toán</label>
+              <select id="sv4-bk"></select>
+            </div>
+            <div id="sv4-sess-info" style="margin-bottom:14px;"></div>
+            <h3 style="font-size:14px; color:var(--primary); margin-bottom:8px;">Danh mục sản phẩm &amp; cho thuê</h3>
+            <div id="sv4-prods"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Đơn dịch vụ</h2>
+              <span class="badge badge-green" id="sv4-lock-badge">Đang mở</span>
+            </div>
+            <div id="sv4-order"></div>
+            <div id="sv4-msg" role="status"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Thanh toán</h2>
+            </div>
+            <div class="summary-row"><span>Tiền sân</span><strong id="sv4-court">0 đ</strong></div>
+            <div class="summary-row"><span>Tiền dịch vụ</span><strong id="sv4-serv">0 đ</strong></div>
+            <div class="summary-row"><span>Đã đặt cọc / Đã trả</span><strong id="sv4-paid" style="color:var(--primary);">0 đ</strong></div>
+            <div class="summary-row total"><span>Còn phải trả</span><span id="sv4-due" style="color:var(--red);">0 đ</span></div>
+
+            <div style="margin-top:14px;">
+              <div class="form-group">
+                <label for="sv4-method">Phương thức thanh toán</label>
+                <select id="sv4-method">
+                  <option>Tiền mặt</option>
+                  <option>Chuyển khoản (nhân viên xác nhận)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="sv4-amt">Số tiền nhận (VNĐ)</label>
+                <input id="sv4-amt" type="number" min="0" step="1000" placeholder="Số tiền nhận (đ)" />
+              </div>
+              <div style="margin-bottom:10px;">
+                <button class="btn btn-secondary btn-sm" type="button" id="sv4-fill-exact">Điền đúng số còn phải trả</button>
+              </div>
+              <button class="btn btn-primary btn-full" type="button" id="sv4-pay">Xác nhận thanh toán</button>
+              <div id="sv4-rcp"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MÀN HÌNH 8 (SV5): BÁO CÁO DOANH THU (report.html) ==================== -->
+      <section id="view-report" class="view">
+        <header class="page-header">
+          <div>
+            <h1>Báo cáo doanh thu</h1>
+            <p class="subtitle">Tổng hợp doanh thu tiền sân, dịch vụ theo khoảng ngày và hiệu suất từng sân (dành cho Quản trị viên).</p>
+          </div>
+        </header>
+
+        <div id="rep-denied" class="alert-error hidden" role="alert">
+          Bạn không có quyền xem báo cáo doanh thu. Vui lòng đăng nhập bằng tài khoản Quản trị viên (<b>admin@demo.vn</b>).
+        </div>
+
+        <div id="rep-content">
+          <div class="card">
+            <div class="card-header">
+              <h2>Lọc theo ngày</h2>
+              <span class="hint">Bao gồm các phiên đã hoàn thành / tất toán</span>
+            </div>
+            <form id="rep-filter" class="filters">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="rep-from">Từ ngày</label>
+                <input type="date" id="rep-from" value="2026-12-07" required />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="rep-to">Đến ngày</label>
+                <input type="date" id="rep-to" value="2026-12-20" required />
+              </div>
+              <div class="form-group" style="margin-bottom:0; justify-content:flex-end;">
+                <label>&nbsp;</label>
+                <button class="btn btn-primary" type="submit">Xem báo cáo</button>
+              </div>
+            </form>
+            <div id="rep-error" class="alert-error hidden" role="alert" style="margin-top:10px;margin-bottom:0;"></div>
+          </div>
+
+          <div id="rep-results">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Tổng doanh thu</div>
+                <div class="kpi-value" id="stat-total">0đ</div>
+                <div class="kpi-sub">Tiền sân + Dịch vụ</div>
+              </div>
+              <div class="kpi-card navy">
+                <div class="kpi-label">Tiền sân</div>
+                <div class="kpi-value" id="stat-court">0đ</div>
+                <div class="kpi-sub">Doanh thu cho thuê sân</div>
+              </div>
+              <div class="kpi-card amber">
+                <div class="kpi-label">Tiền dịch vụ</div>
+                <div class="kpi-value" id="stat-service">0đ</div>
+                <div class="kpi-sub">Đồ uống, ống cầu &amp; thuê vợt</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Số lượt đặt</div>
+                <div class="kpi-value" id="stat-count">0</div>
+                <div class="kpi-sub">Phiên hoàn thành trong kỳ</div>
+              </div>
+            </div>
+
+            <div id="rep-empty" class="alert-warn hidden">Không có doanh thu trong khoảng ngày này.</div>
+
+            <div class="two-col" id="rep-charts-wrap">
+              <section class="card" id="chart-card">
+                <div class="card-header">
+                  <h2>Doanh thu theo ngày</h2>
+                  <div class="legend" style="margin-bottom:0;">
+                    <span><i class="dot" style="background:var(--primary);"></i> Tiền sân</span>
+                    <span><i class="dot" style="background:var(--blue);"></i> Tiền dịch vụ</span>
+                  </div>
+                </div>
+                <div class="rep-chart" id="rep-chart"></div>
+              </section>
+
+              <section class="card" id="court-card">
+                <div class="card-header">
+                  <h2>Doanh thu theo sân</h2>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Sân</th>
+                        <th class="text-right">Số lượt</th>
+                        <th class="text-right">Tiền sân</th>
+                        <th class="text-right">Dịch vụ</th>
+                        <th class="text-right">Doanh thu</th>
+                      </tr>
+                    </thead>
+                    <tbody id="court-rows"></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MÀN HÌNH 9: DEMO BA KỊCH BẢN (từ demo.html) ==================== -->
+      <section id="view-demo" class="view">
+        <header class="page-header">
+          <div>
+            <h1>Demo ba kịch bản kiểm thử nghiệp vụ</h1>
+            <p class="subtitle">Chạy kiểm thử trực tiếp trên dữ liệu bộ nhớ của hệ thống hợp nhất (tích hợp từ demo.html).</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" type="button" id="demo-reset">Khôi phục dữ liệu mẫu</button>
+            <button class="btn btn-primary" type="button" id="run-all">Chạy cả ba (a, c, b)</button>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Hướng dẫn chạy kịch bản</h2>
+            <span class="badge badge-std">Dữ liệu đồng bộ toàn hệ thống</span>
+          </div>
+          <p class="hint" style="font-size:13px;">
+            Thứ tự khuyến nghị: <b>(a)</b> → <b>(c)</b> → <b>(b)</b>, vì kịch bản <b>(b)</b> sẽ hủy phiên đặt sân mẫu <b>#BK-2612-005</b> nên sau khi chạy (b) sẽ không thể thêm dịch vụ vào phiên đó nữa. Nhấn <b>Khôi phục dữ liệu mẫu</b> bất cứ lúc nào để đặt lại trạng thái ban đầu.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>(a) Đặt hai sân cùng khung giờ</h2>
+            <button class="btn btn-primary btn-sm" type="button" id="run-a">Chạy (a)</button>
+          </div>
+          <p class="hint">Ngày 22/12/2026 (Thứ 3 — Ngày thường), 10:00–12:00: Sân S01 cho khách thường (Trần Văn Nam, 75k/h × 2h = 150.000đ), Sân S02 cho khách VIP giảm 10% (Lê Thị Hà, 150.000đ - 10% = 135.000đ).</p>
+          <ul class="demo-log" id="out-a" aria-live="polite"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>(c) Thuê vợt rồi trả (chạy trước b)</h2>
+            <button class="btn btn-primary btn-sm" type="button" id="run-c">Chạy (c)</button>
+          </div>
+          <p class="hint">Thêm 1 vợt thuê vào đặt sân #BK-2612-005 (tồn kho giảm 1), thực hiện nhận trả lại vợt (tồn kho hoàn lại) và kiểm tra chặn lỗi khi trả vượt số lượng.</p>
+          <ul class="demo-log" id="out-c" aria-live="polite"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>(b) Hủy đặt sân #BK-2612-005</h2>
+            <button class="btn btn-primary btn-sm" type="button" id="run-b">Chạy (b)</button>
+          </div>
+          <p class="hint">Hủy đặt sân #BK-2612-005 (ngày 21/12/2026, 09:00–11:00): lịch Sân S01 trống trở lại, kho nước suối được hoàn trả (+1) và phát sinh thông báo hủy lịch.</p>
+          <ul class="demo-log" id="out-b" aria-live="polite"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Nhật ký thông báo hệ thống (Notifications)</h2>
+            <span class="badge badge-green" id="demo-notif-count">0 thông báo</span>
+          </div>
+          <ul class="demo-log" id="demo-notif-list"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== HỘP THOẠI THÊM / SỬA SÂN ==================== -->
+  <div id="courtModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="courtModal"></div>
+    <div class="modal-box modal-scroll">
+      <div class="modal-header">
+        <h3 id="courtModalTitle">Thêm sân cầu lông mới</h3>
+        <button class="icon-btn" type="button" data-close="courtModal">&times;</button>
+      </div>
+      <form id="courtForm">
+        <input type="hidden" id="courtId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="courtCode">Mã sân *</label>
+            <input id="courtCode" type="text" placeholder="Ví dụ: S09" required />
+          </div>
+          <div class="form-group">
+            <label for="courtType">Loại sân *</label>
+            <select id="courtType" required>
+              <option value="STANDARD">Sân tiêu chuẩn</option>
+              <option value="VIP">Sân VIP</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="courtName">Tên sân *</label>
+          <input id="courtName" type="text" placeholder="Ví dụ: Sân 09 - Thảm PVC tiêu chuẩn" required />
+        </div>
+        <div class="form-group">
+          <label for="courtStatus">Trạng thái vận hành *</label>
+          <select id="courtStatus" required>
+            <option value="ACTIVE">Đang hoạt động</option>
+            <option value="MAINTENANCE">Đang bảo trì</option>
+            <option value="INACTIVE">Ngừng hoạt động</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="courtDesc">Mô tả kỹ thuật</label>
+          <textarea id="courtDesc" rows="2" placeholder="Mặt thảm, hệ thống đèn chiếu sáng, quạt làm mát..."></textarea>
+        </div>
+        <div id="courtError" class="alert-error hidden"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="courtModal">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu thông tin sân</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== HỘP THOẠI THÊM / SỬA QUY TẮC GIÁ ==================== -->
+  <div id="pricingModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="pricingModal"></div>
+    <div class="modal-box modal-scroll">
+      <div class="modal-header">
+        <h3 id="pricingModalTitle">Thêm quy tắc bảng giá</h3>
+        <button class="icon-btn" type="button" data-close="pricingModal">&times;</button>
+      </div>
+      <form id="pricingForm">
+        <input type="hidden" id="ruleId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ruleCourtId">Sân áp dụng *</label>
+            <select id="ruleCourtId" required></select>
+          </div>
+          <div class="form-group">
+            <label for="ruleDayType">Loại ngày *</label>
+            <select id="ruleDayType" required>
+              <option value="WEEKDAY">Ngày thường (Thứ 2 – Thứ 6)</option>
+              <option value="WEEKEND">Cuối tuần (Thứ 7 – Chủ nhật)</option>
+              <option value="HOLIDAY">Ngày lễ</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ruleStartTime">Giờ bắt đầu *</label>
+            <input id="ruleStartTime" type="time" value="05:00" required />
+          </div>
+          <div class="form-group">
+            <label for="ruleEndTime">Giờ kết thúc *</label>
+            <input id="ruleEndTime" type="time" value="17:00" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="rulePrice">Đơn giá / giờ (VNĐ) *</label>
+            <input id="rulePrice" type="number" min="0" step="5000" placeholder="Ví dụ: 120000" required />
+          </div>
+          <div class="form-group checkbox-wrap">
+            <label class="checkbox-label">
+              <input id="ruleActive" type="checkbox" checked />
+              Áp dụng ngay
+            </label>
+          </div>
+        </div>
+        <div id="pricingError" class="alert-error hidden"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="pricingModal">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu quy tắc giá</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hộp thoại dùng chung cho đặt sân / chi tiết phiên -->
+  <div id="bookingModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="bookingModal"></div>
+    <div class="modal-box modal-scroll" id="bk-modal"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    /* =========================================================================
+       DỮ LIỆU CHUNG ĐỒNG BỘ TOÀN BỘ PHÂN HỆ (SV1 – SV5 + AUTH + DEMO)
+       ========================================================================= */
+    const TODAY = '2026-12-20';
+    const HOURS = Array.from({ length: 17 }, (_, i) => i + 5); // 05:00 -> 21:00 (kết thúc 22:00)
+
+    const DAY_LABELS = {
+      WEEKDAY: 'Ngày thường (T2–T6)',
+      WEEKEND: 'Cuối tuần (T7–CN)',
+      HOLIDAY: 'Ngày lễ'
+    };
+
+    const STATUS_LABELS = {
+      PENDING: { text: 'Chờ xác nhận', cls: 'badge-amber' },
+      CONFIRMED: { text: 'Đã xác nhận', cls: 'badge-blue' },
+      PLAYING: { text: 'Đang chơi', cls: 'badge-green' },
+      COMPLETED: { text: 'Hoàn thành', cls: 'badge-gray' },
+      CANCELLED: { text: 'Đã hủy', cls: 'badge-red' }
+    };
+
+    const COURT_STATUS = {
+      ACTIVE: { text: 'Đang hoạt động', cls: 'badge-green' },
+      MAINTENANCE: { text: 'Đang bảo trì', cls: 'badge-red' },
+      INACTIVE: { text: 'Ngừng hoạt động', cls: 'badge-gray' }
+    };
+
+    const DEMO_ACCOUNTS = [
+      { id: 'acc-admin', email: 'admin@demo.vn', phone: '0900000001', fullName: 'Lê Quốc Bảo', initials: 'QB', role: 'ADMIN', roleLabel: 'Quản trị viên', discount: 0 },
+      { id: 'acc-staff', email: 'staff@demo.vn', phone: '0900000002', fullName: 'Nguyễn Minh Tâm', initials: 'MT', role: 'STAFF', roleLabel: 'Nhân viên lễ tân', discount: 0 },
+      { id: 'acc-khach', email: 'khach@demo.vn', phone: '0911223344', fullName: 'Nguyễn Văn An', initials: 'VA', role: 'CUSTOMER', roleLabel: 'Khách hàng thường', discount: 0 },
+      { id: 'acc-quen', email: 'quen@demo.vn', phone: '0987654321', fullName: 'Lê Thị Hà', initials: 'TH', role: 'CUSTOMER', roleLabel: 'Khách quen (-10%)', discount: 10 }
+    ];
+
+    function createInitialState() {
+      const courts = [
+        { id: 'c1', code: 'S01', name: 'Sân 01 - Thảm PVC tiêu chuẩn', type: 'STANDARD', status: 'ACTIVE', desc: 'Thảm PVC 4.5mm, đèn LED 400W khu A' },
+        { id: 'c2', code: 'S02', name: 'Sân 02 - Thảm PVC tiêu chuẩn', type: 'STANDARD', status: 'ACTIVE', desc: 'Thảm PVC 4.5mm, quạt công nghiệp khu A' },
+        { id: 'c3', code: 'S03', name: 'Sân 03 - Thảm PVC tiêu chuẩn', type: 'STANDARD', status: 'ACTIVE', desc: 'Thảm PVC 4.5mm, gần quầy lễ tân' },
+        { id: 'c4', code: 'S04', name: 'Sân 04 - Thảm PVC tiêu chuẩn', type: 'STANDARD', status: 'ACTIVE', desc: 'Thảm PVC 4.5mm, thông gió tự nhiên' },
+        { id: 'c5', code: 'S05', name: 'Sân VIP 01 - Thảm Yonex thi đấu', type: 'VIP', status: 'ACTIVE', desc: 'Thảm Yonex, đèn chống chói, điều hòa' },
+        { id: 'c6', code: 'S06', name: 'Sân VIP 02 - Thảm Yonex thi đấu', type: 'VIP', status: 'ACTIVE', desc: 'Thảm Yonex, cách âm, điều hòa' },
+        { id: 'c7', code: 'S07', name: 'Sân VIP 03 - Thảm Yonex thi đấu', type: 'VIP', status: 'ACTIVE', desc: 'Thảm Yonex, đèn chống chói, khu ghế riêng' },
+        { id: 'c8', code: 'S08', name: 'Sân 08 - Thảm PVC tiêu chuẩn', type: 'STANDARD', status: 'MAINTENANCE', desc: 'Đang thay lưới & bảo dưỡng đèn trần' }
+      ];
+
+      const pricingRules = [];
+      let idx = 1;
+      courts.forEach(c => {
+        const isVip = c.type === 'VIP';
+        const defs = [
+          { dayType: 'WEEKDAY', start: '05:00', end: '17:00', price: isVip ? 100000 : 75000 },
+          { dayType: 'WEEKDAY', start: '17:00', end: '21:00', price: isVip ? 130000 : 95000 },
+          { dayType: 'WEEKDAY', start: '21:00', end: '22:00', price: isVip ? 105000 : 80000 },
+          { dayType: 'WEEKEND', start: '05:00', end: '17:00', price: isVip ? 120000 : 90000 },
+          { dayType: 'WEEKEND', start: '17:00', end: '21:00', price: isVip ? 150000 : 110000 },
+          { dayType: 'WEEKEND', start: '21:00', end: '22:00', price: isVip ? 120000 : 90000 },
+          { dayType: 'HOLIDAY', start: '05:00', end: '22:00', price: isVip ? 165000 : 125000 }
+        ];
+        defs.forEach(d => {
+          pricingRules.push({
+            id: 'PR-' + String(idx++).padStart(3, '0'),
+            courtId: c.id,
+            dayType: d.dayType,
+            startTime: d.start,
+            endTime: d.end,
+            price: d.price,
+            active: true
+          });
+        });
+      });
+
+      return {
+        currentUser: DEMO_ACCOUNTS[0],
+        activeView: 'dashboard',
+        simHour: 18,
+        raceNext: false,
+        selectedBookingId: 'BK-2612-017',
+        selectedServiceBookingId: 'BK-2612-017',
+        notifications: [
+          'Hệ thống khởi tạo dữ liệu vận hành ngày 20/12/2026 thành công.'
+        ],
+
+        courts,
+        pricingRules,
+
+        customers: [
+          { id: 'u1', name: 'Trần Văn Nam', phone: '0912345678', tier: 'STANDARD', discount: 0 },
+          { id: 'u2', name: 'Lê Thị Hà', phone: '0987654321', tier: 'VIP', discount: 10 },
+          { id: 'u3', name: 'Phạm Đức Anh', phone: '0905112233', tier: 'LOYAL', discount: 5 },
+          { id: 'u4', name: 'CLB Cầu Lông BK', phone: '0933445566', tier: 'VIP', discount: 10 },
+          { id: 'u5', name: 'Vũ Hoàng Long', phone: '0977889900', tier: 'STANDARD', discount: 0 },
+          { id: 'u6', name: 'Ngô Gia Bảo', phone: '0944556677', tier: 'STANDARD', discount: 0 }
+        ],
+
+        products: [
+          { id: 'p1', name: 'Ống cầu Thành Công (12 quả)', category: 'Cầu lông', price: 245000, stock: 4, rent: false },
+          { id: 'p2', name: 'Nước khoáng Revive Chanh Muối', category: 'Đồ uống', price: 15000, stock: 8, rent: false },
+          { id: 'p3', name: 'Quấn cán vợt Yonex AC102', category: 'Phụ kiện', price: 30000, stock: 6, rent: false },
+          { id: 'p4', name: 'Nước suối', category: 'Đồ uống', price: 10000, stock: 40, rent: false },
+          { id: 'p5', name: 'Thuê vợt', category: 'Cho thuê', price: 30000, stock: 8, rent: true }
+        ],
+
+        bookings: [
+          // Các phiên trong ngày hôm nay (2026-12-20) — giữ nguyên 100% từ index_merged.html
+          {
+            id: 'BK-2612-014', customerId: 'u1', customerName: 'Trần Văn Nam', customerPhone: '0912345678',
+            tier: 'STANDARD', discount: 0, courtId: 'c1', date: TODAY, startHour: 18, endHour: 20,
+            courtFee: 220000, deposit: 100000, paid: 100000, status: 'PLAYING',
+            note: 'Đánh đôi nam', order: { p4: 2 }, rentReturned: 0, locked: false
+          },
+          {
+            id: 'BK-2612-017', customerId: 'u2', customerName: 'Lê Thị Hà', customerPhone: '0987654321',
+            tier: 'VIP', discount: 10, courtId: 'c2', date: TODAY, startHour: 17, endHour: 19,
+            courtFee: 198000, deposit: 60000, paid: 60000, status: 'PLAYING',
+            note: 'Khách VIP giảm 10%', order: { p2: 2, p5: 1 }, rentReturned: 0, locked: false
+          },
+          {
+            id: 'BK-2612-018', customerId: 'u4', customerName: 'CLB Cầu Lông BK', customerPhone: '0933445566',
+            tier: 'VIP', discount: 10, courtId: 'c5', date: TODAY, startHour: 18, endHour: 20,
+            courtFee: 270000, deposit: 100000, paid: 100000, status: 'PLAYING',
+            note: 'Sinh hoạt CLB tuần', order: { p1: 1 }, rentReturned: 0, locked: false
+          },
+          {
+            id: 'BK-2612-016', customerId: 'u5', customerName: 'Vũ Hoàng Long', customerPhone: '0977889900',
+            tier: 'STANDARD', discount: 0, courtId: 'c6', date: TODAY, startHour: 18, endHour: 20,
+            courtFee: 300000, deposit: 100000, paid: 100000, status: 'PLAYING',
+            note: '', order: {}, rentReturned: 0, locked: false
+          },
+          {
+            id: 'BK-2612-019', customerId: 'u3', customerName: 'Phạm Đức Anh', customerPhone: '0905112233',
+            tier: 'LOYAL', discount: 5, courtId: 'c3', date: TODAY, startHour: 19, endHour: 21,
+            courtFee: 209000, deposit: 100000, paid: 100000, status: 'CONFIRMED',
+            note: 'Đặt trước qua điện thoại', order: {}, rentReturned: 0, locked: false
+          },
+          {
+            id: 'BK-2612-021', customerId: 'u6', customerName: 'Ngô Gia Bảo', customerPhone: '0944556677',
+            tier: 'STANDARD', discount: 0, courtId: 'c7', date: TODAY, startHour: 20, endHour: 22,
+            courtFee: 270000, deposit: 0, paid: 0, status: 'PENDING',
+            note: 'Chờ xác nhận cọc', order: {}, rentReturned: 0, locked: false
+          },
+          {
+            id: 'BK-2612-010', customerId: 'u1', customerName: 'Trần Văn Nam', customerPhone: '0912345678',
+            tier: 'STANDARD', discount: 0, courtId: 'c1', date: TODAY, startHour: 8, endHour: 10,
+            courtFee: 180000, deposit: 50000, paid: 200000, status: 'COMPLETED',
+            note: 'Đã tất toán buổi sáng', order: { p4: 2 }, rentReturned: 0, locked: true
+          },
+
+          // Phiên mẫu ngày 21/12/2026 dành riêng cho Demo 3 kịch bản (b) & (c) từ demo.html
+          {
+            id: 'BK-2612-005', customerId: 'u3', customerName: 'Phạm Đức Anh', customerPhone: '0905112233',
+            tier: 'LOYAL', discount: 5, courtId: 'c1', date: '2026-12-21', startHour: 9, endHour: 11,
+            courtFee: 142500, deposit: 45000, paid: 45000, status: 'CONFIRMED',
+            note: 'Phiên mẫu kịch bản demo (b) & (c)', order: { p4: 1 }, rentReturned: 0, locked: false
+          },
+
+          // Các phiên đã hoàn thành trong kỳ trước (07/12 – 18/12/2026) phục vụ Báo cáo doanh thu SV5
+          {
+            id: 'BK-2612-001', customerId: 'u2', customerName: 'Lê Thị Hà', customerPhone: '0987654321',
+            tier: 'VIP', discount: 10, courtId: 'c5', date: '2026-12-08', startHour: 18, endHour: 20,
+            courtFee: 234000, deposit: 70000, paid: 499000, status: 'COMPLETED',
+            note: 'Tất toán kỳ trước', order: { p1: 1, p4: 2 }, rentReturned: 0, locked: true
+          },
+          {
+            id: 'BK-2612-002', customerId: 'u4', customerName: 'CLB Cầu Lông BK', customerPhone: '0933445566',
+            tier: 'VIP', discount: 10, courtId: 'c6', date: '2026-12-10', startHour: 19, endHour: 21,
+            courtFee: 234000, deposit: 70000, paid: 509000, status: 'COMPLETED',
+            note: 'Sinh hoạt CLB', order: { p1: 1, p2: 2 }, rentReturned: 0, locked: true
+          },
+          {
+            id: 'BK-2612-003', customerId: 'u1', customerName: 'Trần Văn Nam', customerPhone: '0912345678',
+            tier: 'STANDARD', discount: 0, courtId: 'c2', date: '2026-12-12', startHour: 17, endHour: 19,
+            courtFee: 220000, deposit: 65000, paid: 280000, status: 'COMPLETED',
+            note: 'Cuối tuần', order: { p3: 2 }, rentReturned: 0, locked: true
+          },
+          {
+            id: 'BK-2612-004', customerId: 'u5', customerName: 'Vũ Hoàng Long', customerPhone: '0977889900',
+            tier: 'STANDARD', discount: 0, courtId: 'c7', date: '2026-12-15', startHour: 18, endHour: 20,
+            courtFee: 260000, deposit: 80000, paid: 320000, status: 'COMPLETED',
+            note: '', order: { p2: 4 }, rentReturned: 0, locked: true
+          },
+          {
+            id: 'BK-2612-006', customerId: 'u3', customerName: 'Phạm Đức Anh', customerPhone: '0905112233',
+            tier: 'LOYAL', discount: 5, courtId: 'c3', date: '2026-12-18', startHour: 17, endHour: 19,
+            courtFee: 180500, deposit: 55000, paid: 210500, status: 'COMPLETED',
+            note: '', order: { p4: 3 }, rentReturned: 0, locked: true
+          }
+        ]
+      };
+    }
+
+    let state = createInitialState();
+
+    /* =========================================================================
+       TIỆN ÍCH CHUNG
+       ========================================================================= */
+    const $ = id => document.getElementById(id);
+    const fmtMoney = v => Math.round(v || 0).toLocaleString('vi-VN') + 'đ';
+    const fmtHour = h => String(h).padStart(2, '0') + ':00';
+    const timeToMin = t => {
+      const [h, m] = t.split(':').map(Number);
+      return h * 60 + (m || 0);
+    };
+
+    function pushNotification(msg) {
+      state.notifications.push(msg);
+      if (state.activeView === 'demo') renderDemoView();
+    }
+
+    function getDayTypeFromDate(dateStr) {
+      if (!dateStr) return 'WEEKEND';
+      const d = new Date(dateStr + 'T00:00:00');
+      const day = d.getDay();
+      if (dateStr.endsWith('-01-01') || dateStr.endsWith('-04-30') || dateStr.endsWith('-09-02')) return 'HOLIDAY';
+      return (day === 0 || day === 6) ? 'WEEKEND' : 'WEEKDAY';
+    }
+
+    function getCourt(id) {
+      return state.courts.find(c => c.id === id);
+    }
+
+    function getHourlyPrice(courtId, dayType, hour) {
+      const min = hour * 60;
+      const rule = state.pricingRules.find(r =>
+        r.active && r.courtId === courtId && r.dayType === dayType &&
+        timeToMin(r.startTime) <= min && min < timeToMin(r.endTime)
+      );
+      if (rule) return rule.price;
+      const c = getCourt(courtId);
+      return c && c.type === 'VIP' ? 120000 : 90000;
+    }
+
+    function calcRangeQuote(courtId, dateStr, startHour, endHour, discountPct = 0) {
+      const dayType = getDayTypeFromDate(dateStr);
+      const breakdown = [];
+      let subtotal = 0;
+      for (let h = startHour; h < endHour; h++) {
+        const p = getHourlyPrice(courtId, dayType, h);
+        breakdown.push({ hour: h, price: p });
+        subtotal += p;
+      }
+      const discountAmt = Math.round(subtotal * (discountPct / 100));
+      const total = subtotal - discountAmt;
+      const deposit = Math.round(total * 0.3 / 1000) * 1000;
+      return { dayType, breakdown, subtotal, discountAmt, total, deposit };
+    }
+
+    function getBookingServiceTotal(bk) {
+      return Object.entries(bk.order || {}).reduce((sum, [pid, qty]) => {
+        const p = state.products.find(x => x.id === pid);
+        return sum + (p ? p.price * qty : 0);
+      }, 0);
+    }
+
+    function findSlotBooking(courtId, dateStr, hour, ignoreBookingId = null) {
+      return state.bookings.find(b =>
+        b.id !== ignoreBookingId &&
+        b.courtId === courtId &&
+        b.date === dateStr &&
+        b.status !== 'CANCELLED' &&
+        b.startHour <= hour && hour < b.endHour
+      );
+    }
+
+    function hasConflict(courtId, dateStr, startHour, endHour, ignoreBookingId = null) {
+      return state.bookings.find(b =>
+        b.id !== ignoreBookingId &&
+        b.courtId === courtId &&
+        b.date === dateStr &&
+        b.status !== 'CANCELLED' &&
+        Math.max(b.startHour, startHour) < Math.min(b.endHour, endHour)
+      );
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function openModal(id) { $(id).classList.remove('hidden'); }
+    function closeModal(id) { $(id).classList.add('hidden'); }
+
+    /* =========================================================================
+       ĐĂNG NHẬP & PHÂN QUYỀN (login.html + dashboard.html + booking.html)
+       ========================================================================= */
+    function applyUserRoleUI() {
+      const u = state.currentUser;
+      if (!u) {
+        $('login-screen').classList.remove('hidden');
+        return;
+      }
+      $('login-screen').classList.add('hidden');
+      $('ui-user-avatar').textContent = u.initials;
+      $('ui-user-name').textContent = u.fullName;
+      $('ui-user-role').textContent = u.roleLabel;
+
+      const isCustomer = u.role === 'CUSTOMER';
+      document.querySelectorAll('.staff-only').forEach(el => {
+        el.classList.toggle('hidden', isCustomer);
+      });
+
+      // Chế độ khách tự đặt nếu role === CUSTOMER
+      const proxyChk = $('bk-proxy');
+      const proxyRow = $('bk-proxy-row');
+      if (isCustomer) {
+        proxyChk.checked = false;
+        proxyRow.classList.add('hidden');
+      } else {
+        proxyRow.classList.remove('hidden');
+      }
+      renderBookCustomerInput();
+    }
+
+    function fillDemoLogin(email) {
+      $('login-identifier').value = email;
+      $('login-password').value = '123456';
+      $('login-error').classList.add('hidden');
+    }
+    window.fillDemoLogin = fillDemoLogin;
+
+    $('btn-logout').addEventListener('click', () => {
+      state.currentUser = null;
+      $('login-error').classList.add('hidden');
+      $('login-screen').classList.remove('hidden');
+    });
+
+    $('login-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const iden = $('login-identifier').value.trim().toLowerCase();
+      const pw = $('login-password').value;
+      const err = $('login-error');
+
+      if (!iden || !pw) {
+        err.textContent = 'Vui lòng nhập đầy đủ email/số điện thoại và mật khẩu.';
+        err.classList.remove('hidden');
+        return;
+      }
+      const acc = DEMO_ACCOUNTS.find(a => a.email.toLowerCase() === iden || a.phone === iden);
+      if (!acc || pw !== '123456') {
+        err.textContent = 'Sai thông tin đăng nhập hoặc mật khẩu (mật khẩu demo: 123456).';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      err.classList.add('hidden');
+      state.currentUser = acc;
+      applyUserRoleUI();
+      showToast(`Xin chào ${acc.fullName} (${acc.roleLabel})!`);
+
+      // Điều hướng đúng theo logic dashboard.html & booking.html
+      if (acc.role === 'CUSTOMER') {
+        switchView('book');
+      } else {
+        switchView('dashboard');
+      }
+    });
+
+    /* =========================================================================
+       ĐIỀU HƯỚNG & ĐỒNG BỘ GIỜ MÔ PHỎNG
+       ========================================================================= */
+    function switchView(viewName) {
+      if (state.currentUser && state.currentUser.role === 'CUSTOMER') {
+        const allowedCustomerViews = ['search', 'book', 'detail'];
+        if (!allowedCustomerViews.includes(viewName)) viewName = 'book';
+      }
+      state.activeView = viewName;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = $('view-' + viewName);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+      renderAll();
+    }
+
+    function initClocks() {
+      const clocks = document.querySelectorAll('.bk-clock');
+      clocks.forEach(sel => {
+        sel.innerHTML = '';
+        for (let h = 6; h <= 21; h++) {
+          const opt = document.createElement('option');
+          opt.value = h;
+          opt.textContent = fmtHour(h);
+          if (h === state.simHour) opt.selected = true;
+          sel.appendChild(opt);
+        }
+        sel.addEventListener('change', () => {
+          state.simHour = Number(sel.value);
+          clocks.forEach(other => { other.value = String(state.simHour); });
+          renderAll();
+        });
+      });
+    }
+
+    function openQuickBook(courtId = null, dateStr = TODAY, startHour = null) {
+      switchView('book');
+      if (dateStr) $('bk-date').value = dateStr;
+      if (courtId) $('bk-court').value = courtId;
+      if (startHour !== null) {
+        $('bk-start').value = String(startHour);
+        $('bk-end').value = String(Math.min(22, startHour + 1));
+      }
+      renderBookView();
+    }
+
+    function openBookingDetail(bookingId) {
+      state.selectedBookingId = bookingId;
+      switchView('detail');
+    }
+
+    function openServiceForBooking(bookingId) {
+      state.selectedServiceBookingId = bookingId;
+      switchView('service');
+    }
+
+    /* =========================================================================
+       SV1: TỔNG QUAN (DASHBOARD) & TRA CỨU SÂN TRỐNG
+       ========================================================================= */
+    function renderDashboard() {
+      const h = state.simHour;
+      const todayBookings = state.bookings.filter(b => b.date === TODAY);
+      const activeBookings = todayBookings.filter(b => b.status !== 'CANCELLED');
+
+      let playingNow = 0, freeNow = 0, maintCount = 0;
+      state.courts.forEach(c => {
+        if (c.status !== 'ACTIVE') { maintCount++; return; }
+        const bk = findSlotBooking(c.id, TODAY, h);
+        if (bk && (bk.status === 'PLAYING' || bk.status === 'CONFIRMED')) playingNow++;
+        else freeNow++;
+      });
+
+      const courtRev = activeBookings.reduce((s, b) => s + b.courtFee, 0);
+      const servRev = activeBookings.reduce((s, b) => s + getBookingServiceTotal(b), 0);
+      const lowStock = state.products.filter(p => p.stock <= 10);
+
+      const confirmedCnt = todayBookings.filter(b => ['CONFIRMED', 'PLAYING', 'COMPLETED'].includes(b.status)).length;
+      const pendingCnt = todayBookings.filter(b => b.status === 'PENDING').length;
+      const cancelCnt = todayBookings.filter(b => b.status === 'CANCELLED').length;
+
+      $('dash-kpis').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Sân đang khai thác (${fmtHour(h)})</div>
+          <div class="kpi-value">${playingNow} / ${state.courts.length} sân</div>
+          <div class="kpi-sub">${freeNow} sân trống • ${maintCount} sân bảo trì/khóa</div>
+        </div>
+        <div class="kpi-card navy">
+          <div class="kpi-label">Tổng phiếu đặt hôm nay</div>
+          <div class="kpi-value">${todayBookings.length} lượt</div>
+          <div class="kpi-sub">${confirmedCnt} xác nhận/chơi • ${pendingCnt} chờ XN • ${cancelCnt} hủy</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">Doanh thu tạm tính trong ngày</div>
+          <div class="kpi-value">${fmtMoney(courtRev + servRev)}</div>
+          <div class="kpi-sub">Sân: ${fmtMoney(courtRev)} • Dịch vụ: ${fmtMoney(servRev)}</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">Cảnh báo tồn kho dịch vụ</div>
+          <div class="kpi-value">${lowStock.length} mặt hàng</div>
+          <div class="kpi-sub ${lowStock.length ? 'warn' : ''}">${lowStock.length ? 'Dưới ngưỡng tối thiểu (≤ 10 đơn vị)' : 'Tồn kho ổn định'}</div>
+        </div>
+      `;
+
+      $('dash-court-title').textContent = `Trạng thái cụm sân trực tiếp (${fmtHour(h)} — Khung giờ hiện tại)`;
+
+      $('dash-courts').innerHTML = state.courts.map(c => {
+        if (c.status !== 'ACTIVE') {
+          return `
+            <div class="court-tile maint" onclick="switchView('courts')">
+              <div class="court-top"><span class="court-code">${c.code}</span><span class="badge badge-red">${COURT_STATUS[c.status].text}</span></div>
+              <div class="court-meta">${c.type === 'VIP' ? 'Sân VIP' : 'Sân tiêu chuẩn'}</div>
+              <div class="court-meta">${c.desc}</div>
+            </div>`;
+        }
+        const bkNow = findSlotBooking(c.id, TODAY, h);
+        const bkNext = findSlotBooking(c.id, TODAY, h + 1);
+        const priceNow = getHourlyPrice(c.id, 'WEEKEND', h);
+
+        if (bkNow) {
+          const isPlay = bkNow.status === 'PLAYING';
+          return `
+            <div class="court-tile ${isPlay ? 'playing' : 'booked'}" onclick="openBookingDetail('${bkNow.id}')">
+              <div class="court-top"><span class="court-code">${c.code}</span><span class="badge ${isPlay ? 'badge-blue' : 'badge-amber'}">${STATUS_LABELS[bkNow.status].text}</span></div>
+              <div class="court-meta">${c.type === 'VIP' ? 'Sân VIP' : 'Sân tiêu chuẩn'} • ${fmtHour(bkNow.startHour)}–${fmtHour(bkNow.endHour)}</div>
+              <div class="court-meta">Khách: ${bkNow.customerName}</div>
+            </div>`;
+        }
+        return `
+          <div class="court-tile free" onclick="openQuickBook('${c.id}', '${TODAY}', ${h})">
+            <div class="court-top"><span class="court-code">${c.code}</span><span class="badge badge-green">Đang trống</span></div>
+            <div class="court-meta">${c.type === 'VIP' ? 'Sân VIP' : 'Sân tiêu chuẩn'} • ${fmtMoney(priceNow)}/giờ</div>
+            <div class="court-meta">${bkNext ? `Có lịch lúc ${fmtHour(bkNext.startHour)}` : 'Nhấn để đặt ngay'}</div>
+          </div>`;
+      }).join('');
+
+      $('dash-alerts').innerHTML = lowStock.length ? lowStock.map(p => `
+        <div class="alert-item">
+          <div>
+            <strong>${p.name}</strong>
+            <span>Loại: ${p.category} • Đơn giá: ${fmtMoney(p.price)}</span>
+          </div>
+          <span class="badge ${p.stock <= 5 ? 'badge-red' : 'badge-amber'}">Còn ${p.stock}</span>
+        </div>
+      `).join('') : '<p class="hint">Tất cả mặt hàng dịch vụ đều đủ tồn kho.</p>';
+
+      const rows = todayBookings.filter(b => b.status !== 'CANCELLED' && b.status !== 'COMPLETED');
+      $('dash-bookings').innerHTML = rows.length ? rows.map(b => {
+        const c = getCourt(b.courtId);
+        const st = STATUS_LABELS[b.status];
+        const serv = getBookingServiceTotal(b);
+        const due = Math.max(0, b.courtFee + serv - b.paid);
+        let actionBtn = '';
+        if (b.status === 'PENDING') {
+          actionBtn = `<button class="btn btn-primary btn-sm" onclick="quickConfirm('${b.id}')">Xác nhận</button>`;
+        } else if (b.status === 'CONFIRMED') {
+          actionBtn = `<button class="btn btn-primary btn-sm" onclick="quickCheckIn('${b.id}')">Check-in</button>`;
+        } else if (b.status === 'PLAYING') {
+          actionBtn = `<button class="btn btn-secondary btn-sm" onclick="openServiceForBooking('${b.id}')">Gọi DV / Tính tiền</button>`;
+        }
+        return `
+          <tr>
+            <td><a href="#" onclick="openBookingDetail('${b.id}');return false;" style="font-weight:700;color:var(--navy-mid);text-decoration:none;">#${b.id}</a></td>
+            <td>${b.customerName} ${b.discount ? `<span class="badge badge-green">-${b.discount}%</span>` : '<span class="badge badge-std">Thường</span>'}</td>
+            <td>${c ? c.code : b.courtId} (${c && c.type === 'VIP' ? 'VIP' : 'TC'})</td>
+            <td>${fmtHour(b.startHour)} – ${fmtHour(b.endHour)}</td>
+            <td>${fmtMoney(b.courtFee)}</td>
+            <td><span class="badge ${st.cls}">${st.text}</span></td>
+            <td>${b.paid > 0 ? `<span class="badge badge-blue">Đã trả ${fmtMoney(b.paid)}</span>` : '<span class="badge badge-red">Chưa cọc</span>'} ${due > 0 ? `<small class="hint">(còn ${fmtMoney(due)})</small>` : ''}</td>
+            <td class="text-right">${actionBtn}</td>
+          </tr>`;
+      }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);">Không có phiếu đặt nào đang chờ xử lý.</td></tr>';
+    }
+
+    function quickConfirm(id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      b.status = 'CONFIRMED';
+      if (b.deposit === 0) {
+        const dep = Math.round(b.courtFee * 0.3 / 1000) * 1000;
+        b.deposit = dep;
+        b.paid = dep;
+      }
+      pushNotification(`Đã xác nhận phiếu #${b.id} cho khách ${b.customerName}.`);
+      showToast(`Đã xác nhận phiếu #${b.id} (ghi nhận cọc ${fmtMoney(b.deposit)}).`);
+      renderAll();
+    }
+
+    function quickCheckIn(id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      b.status = 'PLAYING';
+      pushNotification(`Khách ${b.customerName} đã check-in nhận sân phiếu #${b.id}.`);
+      showToast(`Đã Check-in nhận sân cho phiếu #${b.id}.`);
+      renderAll();
+    }
+
+    function renderSearchView() {
+      const dateStr = $('sr-date').value || TODAY;
+      const typeFilter = $('sr-type').value;
+      const period = $('sr-period').value;
+      const q = ($('sr-query').value || '').trim().toLowerCase();
+      const dayType = getDayTypeFromDate(dateStr);
+
+      const periodHours = period === 'MORNING' ? [5, 6, 7, 8, 9, 10, 11]
+        : period === 'AFTERNOON' ? [12, 13, 14, 15, 16]
+        : [17, 18, 19, 20, 21];
+
+      $('sr-matrix-title').textContent = `Bảng tra cứu lịch trống — ${dateStr} (${DAY_LABELS[dayType]})`;
+
+      const courts = state.courts.filter(c => {
+        if (typeFilter !== 'ALL' && c.type !== typeFilter) return false;
+        if (q && !(c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const thead = `<thead><tr><th>Mã &amp; Tên sân</th>${periodHours.map(h => `<th>${fmtHour(h)}–${fmtHour(h + 1)}</th>`).join('')}</tr></thead>`;
+      const tbody = courts.map(c => {
+        const label = `${c.code} — ${c.name}<br><span class="badge ${c.type === 'VIP' ? 'badge-green' : 'badge-std'}">${c.type === 'VIP' ? 'VIP' : 'Tiêu chuẩn'}</span>`;
+        if (c.status !== 'ACTIVE') {
+          return `<tr><td>${label}</td><td colspan="${periodHours.length}"><div class="slot slot-maint">${COURT_STATUS[c.status].text}: ${c.desc}</div></td></tr>`;
+        }
+        const cells = periodHours.map(h => {
+          const bk = findSlotBooking(c.id, dateStr, h);
+          if (bk) {
+            const cls = bk.status === 'PENDING' ? 'slot-pending' : 'slot-booked';
+            const txt = bk.status === 'PENDING' ? `Chờ XN (#${bk.id.slice(-3)})` : `${STATUS_LABELS[bk.status].text} (#${bk.id.slice(-3)})`;
+            return `<td><button type="button" class="slot ${cls}" onclick="openBookingDetail('${bk.id}')">${txt}</button></td>`;
+          }
+          const price = getHourlyPrice(c.id, dayType, h);
+          return `<td><button type="button" class="slot slot-free" onclick="openQuickBook('${c.id}','${dateStr}',${h})">Trống • ${Math.round(price / 1000)}k</button></td>`;
+        }).join('');
+        return `<tr><td>${label}</td>${cells}</tr>`;
+      }).join('');
+
+      $('sr-matrix').innerHTML = thead + `<tbody>${tbody || '<tr><td colspan="8" style="text-align:center;">Không tìm thấy sân phù hợp.</td></tr>'}</tbody>`;
+
+      $('sr-ref-meta').textContent = `Hiển thị ${courts.length} / ${state.courts.length} sân • Áp dụng giá ${DAY_LABELS[dayType]}`;
+      $('sr-ref-table').innerHTML = courts.map(c => {
+        const pNorm = getHourlyPrice(c.id, dayType, 10);
+        const pPeak = getHourlyPrice(c.id, dayType, 18);
+        const st = COURT_STATUS[c.status];
+        return `
+          <tr>
+            <td><strong>${c.code}</strong></td>
+            <td>${c.name}</td>
+            <td><span class="badge ${c.type === 'VIP' ? 'badge-green' : 'badge-std'}">${c.type === 'VIP' ? 'Sân VIP' : 'Tiêu chuẩn'}</span></td>
+            <td>${fmtMoney(pNorm)}/giờ</td>
+            <td><strong>${fmtMoney(pPeak)}/giờ</strong></td>
+            <td><span class="badge ${st.cls}">${st.text}</span></td>
+            <td class="text-right">
+              ${c.status === 'ACTIVE'
+                ? `<button class="btn btn-primary btn-sm" onclick="openQuickBook('${c.id}','${dateStr}',18)">Đặt sân</button>`
+                : `<button class="btn btn-secondary btn-sm" disabled>Tạm khóa</button>`}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    /* =========================================================================
+       SV2: QUẢN LÝ SÂN, LỊCH SÂN & BẢNG GIÁ
+       ========================================================================= */
+    function renderCourtsView() {
+      const total = state.courts.length;
+      const active = state.courts.filter(c => c.status === 'ACTIVE').length;
+      const maint = state.courts.filter(c => c.status === 'MAINTENANCE').length;
+      const vip = state.courts.filter(c => c.type === 'VIP').length;
+
+      $('courtKpis').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Tổng số sân</div><div class="kpi-value">${total}</div><div class="kpi-sub">Toàn cụm sân</div></div>
+        <div class="kpi-card navy"><div class="kpi-label">Đang hoạt động</div><div class="kpi-value">${active}</div><div class="kpi-sub">Sẵn sàng nhận lịch</div></div>
+        <div class="kpi-card red"><div class="kpi-label">Đang bảo trì</div><div class="kpi-value">${maint}</div><div class="kpi-sub warn">Tạm khóa đặt sân</div></div>
+        <div class="kpi-card amber"><div class="kpi-label">Sân VIP</div><div class="kpi-value">${vip}</div><div class="kpi-sub">${total - vip} sân tiêu chuẩn</div></div>
+      `;
+
+      const q = ($('searchCourt').value || '').trim().toLowerCase();
+      const fType = $('filterCourtType').value;
+      const fStatus = $('filterCourtStatus').value;
+
+      const list = state.courts.filter(c => {
+        if (fType !== 'ALL' && c.type !== fType) return false;
+        if (fStatus !== 'ALL' && c.status !== fStatus) return false;
+        if (q && !(c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      $('courtsTableBody').innerHTML = list.map(c => {
+        const st = COURT_STATUS[c.status];
+        return `
+          <tr>
+            <td><strong>${c.code}</strong></td>
+            <td>${c.name}</td>
+            <td><span class="badge ${c.type === 'VIP' ? 'badge-green' : 'badge-std'}">${c.type === 'VIP' ? 'Sân VIP' : 'Sân tiêu chuẩn'}</span></td>
+            <td><span class="badge ${st.cls}">${st.text}</span></td>
+            <td>${c.desc || '—'}</td>
+            <td class="text-right">
+              <div class="actions-cell">
+                <button class="btn btn-secondary btn-sm" onclick="editCourt('${c.id}')">Sửa</button>
+                <button class="btn btn-amber btn-sm" onclick="cycleCourtStatus('${c.id}')">Đổi trạng thái</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteCourt('${c.id}')">Xóa</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="6" style="text-align:center;">Không có sân phù hợp.</td></tr>';
+
+      renderScheduleGrid();
+    }
+
+    function renderScheduleGrid() {
+      const dateStr = $('scheduleDate').value || TODAY;
+      const dayType = $('scheduleDayType').value;
+
+      const head = `<thead><tr><th>Sân</th>${HOURS.map(h => `<th>${fmtHour(h)}</th>`).join('')}</tr></thead>`;
+      const body = state.courts.map(c => {
+        const nameCell = `${c.code} <span class="badge ${c.type === 'VIP' ? 'badge-green' : 'badge-std'}">${c.type === 'VIP' ? 'VIP' : 'TC'}</span>`;
+        const cells = HOURS.map(h => {
+          if (c.status !== 'ACTIVE') {
+            return `<td><button type="button" class="slot slot-maint" onclick="showSlotBanner('${c.id}', ${h}, 'MAINT')">Khóa</button></td>`;
+          }
+          const bk = findSlotBooking(c.id, dateStr, h);
+          if (bk) {
+            const cls = bk.status === 'PENDING' ? 'slot-pending' : 'slot-booked';
+            return `<td><button type="button" class="slot ${cls}" onclick="showSlotBanner('${c.id}', ${h}, '${bk.id}')">#${bk.id.slice(-3)}</button></td>`;
+          }
+          const price = getHourlyPrice(c.id, dayType, h);
+          return `<td><button type="button" class="slot slot-free" onclick="showSlotBanner('${c.id}', ${h}, 'FREE')">${Math.round(price / 1000)}k</button></td>`;
+        }).join('');
+        return `<tr><td>${nameCell}</td>${cells}</tr>`;
+      }).join('');
+
+      $('scheduleGrid').innerHTML = head + `<tbody>${body}</tbody>`;
+    }
+
+    function showSlotBanner(courtId, hour, mode) {
+      const banner = $('slotDetailBanner');
+      const c = getCourt(courtId);
+      const dateStr = $('scheduleDate').value || TODAY;
+      const dayType = $('scheduleDayType').value;
+      banner.classList.remove('hidden');
+
+      if (mode === 'MAINT') {
+        banner.innerHTML = `<div><strong>${c.code} — ${c.name}</strong> đang ở trạng thái <b>${COURT_STATUS[c.status].text}</b> (${c.desc}).</div>`;
+      } else if (mode === 'FREE') {
+        const price = getHourlyPrice(courtId, dayType, hour);
+        banner.innerHTML = `
+          <div><strong>${c.code} (${fmtHour(hour)}–${fmtHour(hour + 1)}, ${dateStr})</strong> đang <b>Trống</b> • Đơn giá hiện hành (${DAY_LABELS[dayType]}): <b>${fmtMoney(price)}/giờ</b>.</div>
+          <button class="btn btn-primary btn-sm" onclick="openQuickBook('${courtId}','${dateStr}',${hour})">Chuyển sang đặt sân</button>`;
+      } else {
+        const bk = state.bookings.find(b => b.id === mode);
+        if (!bk) return;
+        banner.innerHTML = `
+          <div><strong>Phiên #${bk.id}</strong> • Sân ${c.code} • ${fmtHour(bk.startHour)}–${fmtHour(bk.endHour)} • Khách: <b>${bk.customerName}</b> • Trạng thái: <b>${STATUS_LABELS[bk.status].text}</b></div>
+          <button class="btn btn-secondary btn-sm" onclick="openBookingDetail('${bk.id}')">Xem chi tiết phiên</button>`;
+      }
+    }
+
+    function openAddCourt() {
+      $('courtModalTitle').textContent = 'Thêm sân cầu lông mới';
+      $('courtId').value = '';
+      $('courtCode').value = '';
+      $('courtName').value = '';
+      $('courtType').value = 'STANDARD';
+      $('courtStatus').value = 'ACTIVE';
+      $('courtDesc').value = '';
+      $('courtError').classList.add('hidden');
+      openModal('courtModal');
+    }
+
+    function editCourt(id) {
+      const c = getCourt(id);
+      if (!c) return;
+      $('courtModalTitle').textContent = `Cập nhật sân ${c.code}`;
+      $('courtId').value = c.id;
+      $('courtCode').value = c.code;
+      $('courtName').value = c.name;
+      $('courtType').value = c.type;
+      $('courtStatus').value = c.status;
+      $('courtDesc').value = c.desc || '';
+      $('courtError').classList.add('hidden');
+      openModal('courtModal');
+    }
+
+    function cycleCourtStatus(id) {
+      const c = getCourt(id);
+      if (!c) return;
+      const order = ['ACTIVE', 'MAINTENANCE', 'INACTIVE'];
+      c.status = order[(order.indexOf(c.status) + 1) % order.length];
+      showToast(`Sân ${c.code} đã chuyển sang: ${COURT_STATUS[c.status].text}`);
+      renderAll();
+    }
+
+    function deleteCourt(id) {
+      const c = getCourt(id);
+      if (!c) return;
+      const used = state.bookings.some(b => b.courtId === id && b.status !== 'CANCELLED' && b.status !== 'COMPLETED');
+      if (used) {
+        showToast(`Không thể xóa sân ${c.code} vì đang có phiên đặt sân hoạt động.`);
+        return;
+      }
+      state.courts = state.courts.filter(x => x.id !== id);
+      state.pricingRules = state.pricingRules.filter(r => r.courtId !== id);
+      showToast(`Đã xóa sân ${c.code}.`);
+      renderAll();
+    }
+
+    $('courtForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = $('courtId').value;
+      const code = $('courtCode').value.trim().toUpperCase();
+      const name = $('courtName').value.trim();
+      const type = $('courtType').value;
+      const status = $('courtStatus').value;
+      const desc = $('courtDesc').value.trim();
+      const err = $('courtError');
+
+      const dup = state.courts.find(c => c.code.toUpperCase() === code && c.id !== id);
+      if (dup) {
+        err.textContent = `Mã sân "${code}" đã tồn tại. Vui lòng nhập mã khác.`;
+        err.classList.remove('hidden');
+        return;
+      }
+
+      if (id) {
+        const c = getCourt(id);
+        Object.assign(c, { code, name, type, status, desc });
+        showToast(`Đã cập nhật sân ${code}.`);
+      } else {
+        const newId = 'c' + Date.now();
+        state.courts.push({ id: newId, code, name, type, status, desc });
+        state.pricingRules.push({
+          id: 'PR-' + String(state.pricingRules.length + 1).padStart(3, '0'),
+          courtId: newId, dayType: 'WEEKEND', startTime: '05:00', endTime: '22:00',
+          price: type === 'VIP' ? 140000 : 100000, active: true
+        });
+        showToast(`Đã thêm sân mới ${code}.`);
+      }
+      closeModal('courtModal');
+      renderAll();
+    });
+
+    function renderPricingView() {
+      const courtSelect = $('filterRuleCourt');
+      const prevCourt = courtSelect.value || 'ALL';
+      courtSelect.innerHTML = '<option value="ALL">Tất cả các sân</option>' +
+        state.courts.map(c => `<option value="${c.id}">${c.code} — ${c.name}</option>`).join('');
+      courtSelect.value = state.courts.some(c => c.id === prevCourt) ? prevCourt : 'ALL';
+
+      const fCourt = courtSelect.value;
+      const fDay = $('filterRuleDay').value;
+      const fActive = $('filterRuleActive').value;
+
+      const rules = state.pricingRules.filter(r => {
+        if (fCourt !== 'ALL' && r.courtId !== fCourt) return false;
+        if (fDay !== 'ALL' && r.dayType !== fDay) return false;
+        if (fActive !== 'ALL' && String(r.active) !== fActive) return false;
+        return true;
+      });
+
+      $('pricingTableBody').innerHTML = rules.map(r => {
+        const c = getCourt(r.courtId);
+        return `
+          <tr>
+            <td><strong>${r.id}</strong></td>
+            <td>${c ? `${c.code} (${c.type === 'VIP' ? 'VIP' : 'TC'})` : r.courtId}</td>
+            <td><span class="badge badge-std">${DAY_LABELS[r.dayType]}</span></td>
+            <td>${r.startTime} – ${r.endTime}</td>
+            <td><strong>${fmtMoney(r.price)}</strong></td>
+            <td><span class="badge ${r.active ? 'badge-green' : 'badge-gray'}">${r.active ? 'Đang áp dụng' : 'Tạm ngưng'}</span></td>
+            <td class="text-right">
+              <div class="actions-cell">
+                <button class="btn btn-secondary btn-sm" onclick="editRule('${r.id}')">Sửa</button>
+                <button class="btn btn-amber btn-sm" onclick="toggleRule('${r.id}')">${r.active ? 'Tạm ngưng' : 'Áp dụng'}</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteRule('${r.id}')">Xóa</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="7" style="text-align:center;">Không có quy tắc bảng giá phù hợp.</td></tr>';
+    }
+
+    function populateRuleCourtModalSelect() {
+      $('ruleCourtId').innerHTML = state.courts.map(c => `<option value="${c.id}">${c.code} — ${c.name}</option>`).join('');
+    }
+
+    function openAddRule() {
+      populateRuleCourtModalSelect();
+      $('pricingModalTitle').textContent = 'Thêm quy tắc bảng giá';
+      $('ruleId').value = '';
+      $('ruleDayType').value = 'WEEKEND';
+      $('ruleStartTime').value = '05:00';
+      $('ruleEndTime').value = '17:00';
+      $('rulePrice').value = 100000;
+      $('ruleActive').checked = true;
+      $('pricingError').classList.add('hidden');
+      openModal('pricingModal');
+    }
+
+    function editRule(id) {
+      const r = state.pricingRules.find(x => x.id === id);
+      if (!r) return;
+      populateRuleCourtModalSelect();
+      $('pricingModalTitle').textContent = `Cập nhật quy tắc ${r.id}`;
+      $('ruleId').value = r.id;
+      $('ruleCourtId').value = r.courtId;
+      $('ruleDayType').value = r.dayType;
+      $('ruleStartTime').value = r.startTime;
+      $('ruleEndTime').value = r.endTime;
+      $('rulePrice').value = r.price;
+      $('ruleActive').checked = r.active;
+      $('pricingError').classList.add('hidden');
+      openModal('pricingModal');
+    }
+
+    function findRuleOverlap(courtId, dayType, startTime, endTime, ignoreId) {
+      const s = timeToMin(startTime), e = timeToMin(endTime);
+      return state.pricingRules.find(r =>
+        r.id !== ignoreId && r.active && r.courtId === courtId && r.dayType === dayType &&
+        Math.max(timeToMin(r.startTime), s) < Math.min(timeToMin(r.endTime), e)
+      );
+    }
+
+    function toggleRule(id) {
+      const r = state.pricingRules.find(x => x.id === id);
+      if (!r) return;
+      if (!r.active) {
+        const overlap = findRuleOverlap(r.courtId, r.dayType, r.startTime, r.endTime, r.id);
+        if (overlap) {
+          showToast(`Không thể áp dụng: chồng lấn khung giờ với ${overlap.id} (${overlap.startTime}–${overlap.endTime}).`);
+          return;
+        }
+      }
+      r.active = !r.active;
+      showToast(`Quy tắc ${r.id}: ${r.active ? 'Đang áp dụng' : 'Đã tạm ngưng'}.`);
+      renderAll();
+    }
+
+    function deleteRule(id) {
+      state.pricingRules = state.pricingRules.filter(x => x.id !== id);
+      showToast(`Đã xóa quy tắc ${id}.`);
+      renderAll();
+    }
+
+    $('pricingForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = $('ruleId').value;
+      const courtId = $('ruleCourtId').value;
+      const dayType = $('ruleDayType').value;
+      const startTime = $('ruleStartTime').value;
+      const endTime = $('ruleEndTime').value;
+      const price = Number($('rulePrice').value);
+      const active = $('ruleActive').checked;
+      const err = $('pricingError');
+
+      if (timeToMin(startTime) >= timeToMin(endTime)) {
+        err.textContent = 'Giờ kết thúc phải lớn hơn giờ bắt đầu.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (price < 0 || Number.isNaN(price)) {
+        err.textContent = 'Đơn giá phải lớn hơn hoặc bằng 0.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (active) {
+        const overlap = findRuleOverlap(courtId, dayType, startTime, endTime, id);
+        if (overlap) {
+          err.textContent = `Khung giờ bị chồng lấn với quy tắc ${overlap.id} (${overlap.startTime}–${overlap.endTime}).`;
+          err.classList.remove('hidden');
+          return;
+        }
+      }
+
+      if (id) {
+        const r = state.pricingRules.find(x => x.id === id);
+        Object.assign(r, { courtId, dayType, startTime, endTime, price, active });
+        showToast(`Đã cập nhật quy tắc ${id}.`);
+      } else {
+        const newId = 'PR-' + String(state.pricingRules.length + 1).padStart(3, '0');
+        state.pricingRules.push({ id: newId, courtId, dayType, startTime, endTime, price, active });
+        showToast(`Đã thêm quy tắc giá ${newId}.`);
+      }
+      closeModal('pricingModal');
+      renderAll();
+    });
+
+    /* =========================================================================
+       SV3: ĐẶT SÂN & CHI TIẾT PHIÊN ĐẶT SÂN
+       ========================================================================= */
+    const SV3 = {
+      newBooking() {
+        $('bk-date').value = TODAY;
+        const firstActive = state.courts.find(c => c.status === 'ACTIVE');
+        if (firstActive) $('bk-court').value = firstActive.id;
+        const startH = Math.min(21, Math.max(5, state.simHour));
+        $('bk-start').value = String(startH);
+        $('bk-end').value = String(Math.min(22, startH + 1));
+        $('bk-note').value = '';
+        state.raceNext = false;
+        renderBookView();
+        showToast('Đã làm mới biểu mẫu đặt sân.');
+      }
+    };
+    window.SV3 = SV3;
+
+    function initBookingFormOptions() {
+      const courtSel = $('bk-court');
+      const curCourt = courtSel.value;
+      courtSel.innerHTML = state.courts.map(c =>
+        `<option value="${c.id}">${c.code} — ${c.name} ${c.status !== 'ACTIVE' ? '(' + COURT_STATUS[c.status].text + ')' : ''}</option>`
+      ).join('');
+      if (state.courts.some(c => c.id === curCourt)) courtSel.value = curCourt;
+
+      if (!$('bk-start').options.length) {
+        $('bk-start').innerHTML = HOURS.map(h => `<option value="${h}">${fmtHour(h)}</option>`).join('');
+        $('bk-end').innerHTML = HOURS.map(h => `<option value="${h + 1}">${fmtHour(h + 1)}</option>`).join('');
+        $('bk-start').value = '19';
+        $('bk-end').value = '21';
+      }
+    }
+
+    function renderBookCustomerInput() {
+      const proxy = $('bk-proxy').checked;
+      const box = $('bk-customer');
+      if (proxy) {
+        const prev = box.querySelector('#bk-cust-select')?.value || state.customers[0].id;
+        box.innerHTML = `
+          <div class="form-group">
+            <label for="bk-cust-select">Khách hàng (chọn từ danh bạ)</label>
+            <select id="bk-cust-select">
+              ${state.customers.map(u => `<option value="${u.id}">${u.name} — ${u.phone} ${u.discount ? `(Ưu đãi -${u.discount}%)` : ''}</option>`).join('')}
+            </select>
+          </div>`;
+        $('bk-cust-select').value = prev;
+        $('bk-cust-select').onchange = renderBookPanel;
+      } else {
+        const u = state.currentUser && state.currentUser.role === 'CUSTOMER' ? state.currentUser : null;
+        const defName = u ? u.fullName : 'Nguyễn Văn An';
+        const defPhone = u ? u.phone : '0911223344';
+        box.innerHTML = `
+          <div class="form-row">
+            <div class="form-group">
+              <label for="bk-cust-name">Họ tên khách tự đặt *</label>
+              <input id="bk-cust-name" type="text" value="${defName}" placeholder="Nhập họ tên..." />
+            </div>
+            <div class="form-group">
+              <label for="bk-cust-phone">Số điện thoại *</label>
+              <input id="bk-cust-phone" type="text" value="${defPhone}" placeholder="Nhập SĐT..." />
+            </div>
+          </div>`;
+        $('bk-cust-name').oninput = renderBookPanel;
+        $('bk-cust-phone').oninput = renderBookPanel;
+      }
+    }
+
+    function getBookFormValues() {
+      const proxy = $('bk-proxy').checked;
+      let customerName = 'Khách vãng lai', customerPhone = '', discount = 0, tier = 'STANDARD', customerId = null;
+      if (proxy && $('bk-cust-select')) {
+        const u = state.customers.find(x => x.id === $('bk-cust-select').value) || state.customers[0];
+        customerId = u.id; customerName = u.name; customerPhone = u.phone; discount = u.discount; tier = u.tier;
+      } else if ($('bk-cust-name')) {
+        customerName = $('bk-cust-name').value.trim() || 'Khách tự đặt';
+        customerPhone = $('bk-cust-phone').value.trim() || 'Chưa cung cấp';
+        if (state.currentUser && state.currentUser.role === 'CUSTOMER') {
+          discount = state.currentUser.discount || 0;
+          tier = discount > 0 ? 'VIP' : 'STANDARD';
+        }
+      }
+      return {
+        proxy, customerId, customerName, customerPhone, discount, tier,
+        date: $('bk-date').value || TODAY,
+        courtId: $('bk-court').value,
+        startHour: Number($('bk-start').value),
+        endHour: Number($('bk-end').value),
+        note: $('bk-note').value.trim()
+      };
+    }
+
+    function renderBookView() {
+      initBookingFormOptions();
+      if (!$('bk-customer').innerHTML) renderBookCustomerInput();
+      const v = getBookFormValues();
+      const c = getCourt(v.courtId);
+      const dayType = getDayTypeFromDate(v.date);
+
+      $('bk-dayType').textContent = DAY_LABELS[dayType];
+      $('bk-stripTitle').textContent = `Lịch sân ${c ? c.code : ''} ngày ${v.date}`;
+
+      $('bk-strip').innerHTML = HOURS.map(h => {
+        if (!c || c.status !== 'ACTIVE') {
+          return `<div class="strip-slot slot-maint">${fmtHour(h)}<small>Khóa</small></div>`;
+        }
+        const bk = findSlotBooking(c.id, v.date, h);
+        if (bk) {
+          const cls = bk.status === 'PENDING' ? 'slot-pending' : 'slot-booked';
+          return `<div class="strip-slot ${cls}" onclick="openBookingDetail('${bk.id}')">${fmtHour(h)}<small>#${bk.id.slice(-3)}</small></div>`;
+        }
+        const inRange = h >= v.startHour && h < v.endHour;
+        const price = getHourlyPrice(c.id, dayType, h);
+        return `<div class="strip-slot ${inRange ? 'slot-selected' : 'slot-free'}" onclick="pickStripHour(${h})">${fmtHour(h)}<small>${Math.round(price / 1000)}k</small></div>`;
+      }).join('');
+
+      renderBookPanel();
+    }
+
+    function pickStripHour(h) {
+      $('bk-start').value = String(h);
+      $('bk-end').value = String(Math.min(22, h + 1));
+      renderBookView();
+    }
+
+    function renderBookPanel() {
+      const v = getBookFormValues();
+      const c = getCourt(v.courtId);
+      let errorMsg = '';
+      if (!c) errorMsg = 'Vui lòng chọn sân hợp lệ.';
+      else if (c.status !== 'ACTIVE') errorMsg = `Sân ${c.code} đang ở trạng thái "${COURT_STATUS[c.status].text}", không thể nhận đặt.`;
+      else if (v.endHour <= v.startHour) errorMsg = 'Giờ kết thúc phải lớn hơn giờ bắt đầu.';
+      else if (v.date === TODAY && v.startHour < state.simHour) errorMsg = `Khung giờ ${fmtHour(v.startHour)} đã qua so với giờ mô phỏng (${fmtHour(state.simHour)}).`;
+      else {
+        const conflict = hasConflict(v.courtId, v.date, v.startHour, v.endHour);
+        if (conflict) errorMsg = `Trùng lịch với phiên #${conflict.id} (${fmtHour(conflict.startHour)}–${fmtHour(conflict.endHour)}).`;
+      }
+
+      const quote = v.endHour > v.startHour ? calcRangeQuote(v.courtId, v.date, v.startHour, v.endHour, v.discount) : null;
+
+      $('bk-panel').innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <h2>Tóm tắt &amp; Báo giá đặt sân</h2>
+            <span class="badge ${v.proxy ? 'badge-std' : 'badge-green'}">${v.proxy ? 'Nhân viên đặt hộ' : 'Khách tự đặt'}</span>
+          </div>
+          ${errorMsg ? `<div class="alert-error">${errorMsg}</div>` : `<div class="alert-ok">Khung giờ hợp lệ, sẵn sàng xác nhận đặt sân.</div>`}
+          ${state.raceNext ? `<div class="alert-warn">Chế độ mô phỏng đặt trùng đang BẬT cho lần bấm xác nhận tiếp theo.</div>` : ''}
+
+          <div class="summary-row"><span>Sân</span><strong>${c ? `${c.code} — ${c.name}` : '—'}</strong></div>
+          <div class="summary-row"><span>Khách hàng</span><strong>${v.customerName}</strong></div>
+          <div class="summary-row"><span>Thời gian</span><strong>${v.date} • ${fmtHour(v.startHour)}–${fmtHour(v.endHour)}</strong></div>
+
+          ${quote ? `
+            <div style="margin:10px 0; padding:10px; background:#f8fafc; border-radius:8px; border:1px solid var(--border);">
+              <div class="hint" style="margin-bottom:6px;">Chi tiết theo bảng giá (${DAY_LABELS[quote.dayType]}):</div>
+              ${quote.breakdown.map(b => `<div class="summary-row" style="padding:4px 0;font-size:12.5px;"><span>${fmtHour(b.hour)} – ${fmtHour(b.hour + 1)}</span><span>${fmtMoney(b.price)}</span></div>`).join('')}
+            </div>
+            <div class="summary-row"><span>Tạm tính tiền sân</span><span>${fmtMoney(quote.subtotal)}</span></div>
+            ${quote.discountAmt > 0 ? `<div class="summary-row"><span>Ưu đãi thành viên (-${v.discount}%)</span><span style="color:var(--primary);">-${fmtMoney(quote.discountAmt)}</span></div>` : ''}
+            <div class="summary-row total"><span>Tổng tiền sân</span><span>${fmtMoney(quote.total)}</span></div>
+            <div class="summary-row"><span>Yêu cầu đặt cọc (30%)</span><strong style="color:var(--amber);">${fmtMoney(quote.deposit)}</strong></div>
+          ` : ''}
+
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+            <button class="btn btn-primary btn-full" type="button" ${errorMsg ? 'disabled' : ''} onclick="submitBooking(true)">
+              Xác nhận đặt sân &amp; Thu cọc (${quote ? fmtMoney(quote.deposit) : '0đ'})
+            </button>
+            <button class="btn btn-secondary btn-full" type="button" ${errorMsg ? 'disabled' : ''} onclick="submitBooking(false)">
+              Tạo phiếu Chờ xác nhận (chưa thu cọc)
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function submitBooking(withDeposit) {
+      const v = getBookFormValues();
+      if (state.raceNext) {
+        state.raceNext = false;
+        const raceId = 'BK-2612-' + String(Math.floor(100 + Math.random() * 899));
+        const quote = calcRangeQuote(v.courtId, v.date, v.startHour, v.endHour, 0);
+        state.bookings.unshift({
+          id: raceId, customerId: 'u5', customerName: 'Khách đặt đồng thời (Race)', customerPhone: '0999888777',
+          tier: 'STANDARD', discount: 0, courtId: v.courtId, date: v.date, startHour: v.startHour, endHour: v.endHour,
+          courtFee: quote.total, deposit: quote.deposit, paid: quote.deposit, status: 'CONFIRMED',
+          note: 'Mô phỏng xung đột đồng thời', order: {}, rentReturned: 0, locked: false
+        });
+        $('bk-modal').innerHTML = `
+          <div class="modal-header"><h3>Xung đột lịch đặt sân!</h3><button class="icon-btn" onclick="closeModal('bookingModal')">&times;</button></div>
+          <div class="alert-error">Ngay trước thời điểm bạn xác nhận, khung giờ ${fmtHour(v.startHour)}–${fmtHour(v.endHour)} đã được đặt bởi phiên <b>#${raceId}</b>.</div>
+          <p class="hint">Hệ thống đã khóa chống trùng lịch và cập nhật lại dải giờ. Vui lòng chọn sân hoặc khung giờ khác.</p>
+          <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('bookingModal')">Đã hiểu</button></div>`;
+        openModal('bookingModal');
+        renderAll();
+        return;
+      }
+
+      const quote = calcRangeQuote(v.courtId, v.date, v.startHour, v.endHour, v.discount);
+      const newId = 'BK-2612-' + String(state.bookings.length + 25).padStart(3, '0');
+      state.bookings.unshift({
+        id: newId,
+        customerId: v.customerId,
+        customerName: v.customerName,
+        customerPhone: v.customerPhone,
+        tier: v.tier,
+        discount: v.discount,
+        courtId: v.courtId,
+        date: v.date,
+        startHour: v.startHour,
+        endHour: v.endHour,
+        courtFee: quote.total,
+        deposit: withDeposit ? quote.deposit : 0,
+        paid: withDeposit ? quote.deposit : 0,
+        status: withDeposit ? 'CONFIRMED' : 'PENDING',
+        note: v.note,
+        order: {},
+        rentReturned: 0,
+        locked: false
+      });
+
+      state.selectedBookingId = newId;
+      pushNotification(`Tạo đặt sân #${newId} (${getCourt(v.courtId)?.code}, ${v.date} ${fmtHour(v.startHour)}–${fmtHour(v.endHour)}) cho ${v.customerName}.`);
+      showToast(`Đã tạo thành công phiếu đặt sân #${newId}.`);
+      switchView('detail');
+    }
+
+    function renderDetailView() {
+      const pick = $('bk-pick');
+      pick.innerHTML = state.bookings.map(b => {
+        const c = getCourt(b.courtId);
+        return `<option value="${b.id}">#${b.id} — ${b.customerName} | ${c ? c.code : b.courtId} (${b.date} ${fmtHour(b.startHour)}–${fmtHour(b.endHour)}) [${STATUS_LABELS[b.status].text}]</option>`;
+      }).join('');
+      if (!state.bookings.some(b => b.id === state.selectedBookingId) && state.bookings.length) {
+        state.selectedBookingId = state.bookings[0].id;
+      }
+      pick.value = state.selectedBookingId;
+
+      const isCustomer = state.currentUser && state.currentUser.role === 'CUSTOMER';
+      const bk = state.bookings.find(b => b.id === state.selectedBookingId);
+      if (bk) {
+        const c = getCourt(bk.courtId);
+        const st = STATUS_LABELS[bk.status];
+        const servTotal = getBookingServiceTotal(bk);
+        const due = Math.max(0, bk.courtFee + servTotal - bk.paid);
+
+        const canConfirm = !isCustomer && bk.status === 'PENDING';
+        const canCheckIn = !isCustomer && bk.status === 'CONFIRMED';
+        const canService = !isCustomer && (bk.status === 'PLAYING' || bk.status === 'CONFIRMED');
+        const canModify = bk.status === 'PENDING' || bk.status === 'CONFIRMED';
+        const hoursBeforeStart = bk.date === TODAY ? (bk.startHour - state.simHour) : 24;
+
+        $('bk-detail').innerHTML = `
+          <div class="detail-grid">
+            <div class="card">
+              <div class="card-header">
+                <h2>Phiên #${bk.id}</h2>
+                <span class="badge ${st.cls}">${st.text}</span>
+              </div>
+              <div class="kv-grid">
+                <div><div class="kv-label">Khách hàng</div><div class="kv-val">${bk.customerName}</div></div>
+                <div><div class="kv-label">Số điện thoại</div><div class="kv-val">${bk.customerPhone}</div></div>
+                <div><div class="kv-label">Sân cầu lông</div><div class="kv-val">${c ? `${c.code} — ${c.name}` : bk.courtId}</div></div>
+                <div><div class="kv-label">Ngày &amp; Khung giờ</div><div class="kv-val">${bk.date} • ${fmtHour(bk.startHour)}–${fmtHour(bk.endHour)}</div></div>
+                <div><div class="kv-label">Ưu đãi thành viên</div><div class="kv-val">${bk.discount ? `Giảm ${bk.discount}%` : 'Không áp dụng'}</div></div>
+                <div><div class="kv-label">Ghi chú</div><div class="kv-val">${bk.note || '—'}</div></div>
+              </div>
+              <div class="action-bar">
+                ${canConfirm ? `<button class="btn btn-primary btn-sm" onclick="quickConfirm('${bk.id}')">Xác nhận &amp; Thu cọc</button>` : ''}
+                ${canCheckIn ? `<button class="btn btn-primary btn-sm" onclick="quickCheckIn('${bk.id}')">Check-in nhận sân</button>` : ''}
+                ${canService ? `<button class="btn btn-secondary btn-sm" onclick="openServiceForBooking('${bk.id}')">Gọi dịch vụ / Thanh toán</button>` : ''}
+                ${canModify ? `<button class="btn btn-amber btn-sm" onclick="openRescheduleModal('${bk.id}')">Đổi lịch</button>` : ''}
+                ${canModify ? `<button class="btn btn-danger btn-sm" onclick="openCancelModal('${bk.id}')">Hủy lịch</button>` : ''}
+              </div>
+              ${canModify ? `<p class="hint" style="margin-top:8px;">Chính sách hủy (giờ mô phỏng ${fmtHour(state.simHour)}): ${hoursBeforeStart >= 2 ? 'Trước giờ chơi ≥ 2 tiếng — hoàn 100% tiền cọc.' : 'Dưới 2 tiếng trước giờ chơi — không hoàn tiền cọc.'}</p>` : ''}
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Tài chính phiên đặt sân</h2>
+                <span class="badge ${due === 0 ? 'badge-green' : 'badge-amber'}">${due === 0 ? 'Đã tất toán' : 'Còn công nợ'}</span>
+              </div>
+              <div class="summary-row"><span>Tiền sân</span><strong>${fmtMoney(bk.courtFee)}</strong></div>
+              <div class="summary-row"><span>Tiền dịch vụ</span><strong>${fmtMoney(servTotal)}</strong></div>
+              <div class="summary-row"><span>Tiền cọc ghi nhận</span><span>${fmtMoney(bk.deposit)}</span></div>
+              <div class="summary-row"><span>Tổng đã thanh toán</span><strong style="color:var(--primary);">${fmtMoney(bk.paid)}</strong></div>
+              <div class="summary-row total"><span>Còn phải trả</span><span style="color:${due > 0 ? 'var(--red)' : 'var(--primary)'};">${fmtMoney(due)}</span></div>
+            </div>
+          </div>`;
+      }
+
+      $('bk-count').textContent = `${state.bookings.length} phiên`;
+      $('bk-list').innerHTML = state.bookings.map(b => {
+        const c = getCourt(b.courtId);
+        const st = STATUS_LABELS[b.status];
+        return `
+          <tr class="clickable ${b.id === state.selectedBookingId ? 'selected-row' : ''}" onclick="state.selectedBookingId='${b.id}';renderDetailView();">
+            <td><strong>#${b.id}</strong></td>
+            <td>${b.customerName}</td>
+            <td>${c ? c.code : b.courtId}</td>
+            <td>${b.date} • ${fmtHour(b.startHour)}–${fmtHour(b.endHour)}</td>
+            <td>${fmtMoney(b.courtFee)}</td>
+            <td><span class="badge ${st.cls}">${st.text}</span></td>
+            <td>${fmtMoney(b.paid)}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function openRescheduleModal(id) {
+      const bk = state.bookings.find(b => b.id === id);
+      if (!bk) return;
+      $('bk-modal').innerHTML = `
+        <div class="modal-header"><h3>Đổi lịch phiên #${bk.id}</h3><button class="icon-btn" onclick="closeModal('bookingModal')">&times;</button></div>
+        <div class="form-group">
+          <label>Sân mới</label>
+          <select id="rs-court">${state.courts.filter(c => c.status === 'ACTIVE').map(c => `<option value="${c.id}" ${c.id === bk.courtId ? 'selected' : ''}>${c.code} — ${c.name}</option>`).join('')}</select>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Giờ bắt đầu</label><select id="rs-start">${HOURS.map(h => `<option value="${h}" ${h === bk.startHour ? 'selected' : ''}>${fmtHour(h)}</option>`).join('')}</select></div>
+          <div class="form-group"><label>Giờ kết thúc</label><select id="rs-end">${HOURS.map(h => `<option value="${h + 1}" ${h + 1 === bk.endHour ? 'selected' : ''}>${fmtHour(h + 1)}</option>`).join('')}</select></div>
+        </div>
+        <div id="rs-err" class="alert-error hidden"></div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" onclick="closeModal('bookingModal')">Hủy</button>
+          <button class="btn btn-primary" onclick="confirmReschedule('${bk.id}')">Lưu lịch mới</button>
+        </div>`;
+      openModal('bookingModal');
+    }
+
+    function confirmReschedule(id) {
+      const bk = state.bookings.find(b => b.id === id);
+      const courtId = $('rs-court').value;
+      const startHour = Number($('rs-start').value);
+      const endHour = Number($('rs-end').value);
+      const err = $('rs-err');
+
+      if (endHour <= startHour) {
+        err.textContent = 'Giờ kết thúc phải lớn hơn giờ bắt đầu.';
+        err.classList.remove('hidden'); return;
+      }
+      const conflict = hasConflict(courtId, bk.date, startHour, endHour, bk.id);
+      if (conflict) {
+        err.textContent = `Trùng lịch với phiên #${conflict.id} (${fmtHour(conflict.startHour)}–${fmtHour(conflict.endHour)}).`;
+        err.classList.remove('hidden'); return;
+      }
+      const quote = calcRangeQuote(courtId, bk.date, startHour, endHour, bk.discount);
+      bk.courtId = courtId;
+      bk.startHour = startHour;
+      bk.endHour = endHour;
+      bk.courtFee = quote.total;
+      closeModal('bookingModal');
+      pushNotification(`Đổi lịch phiên #${bk.id} sang ${getCourt(courtId).code} (${fmtHour(startHour)}–${fmtHour(endHour)}).`);
+      showToast(`Đã đổi lịch phiên #${bk.id} sang ${getCourt(courtId).code} (${fmtHour(startHour)}–${fmtHour(endHour)}).`);
+      renderAll();
+    }
+
+    function openCancelModal(id) {
+      const bk = state.bookings.find(b => b.id === id);
+      if (!bk) return;
+      const hoursBefore = bk.date === TODAY ? (bk.startHour - state.simHour) : 24;
+      const refund = hoursBefore >= 2 ? bk.deposit : 0;
+      $('bk-modal').innerHTML = `
+        <div class="modal-header"><h3>Xác nhận hủy phiên #${bk.id}</h3><button class="icon-btn" onclick="closeModal('bookingModal')">&times;</button></div>
+        <p style="margin-bottom:10px;">Khách: <b>${bk.customerName}</b> • Sân ${getCourt(bk.courtId)?.code} (${fmtHour(bk.startHour)}–${fmtHour(bk.endHour)}).</p>
+        <div class="${refund > 0 ? 'alert-ok' : 'alert-warn'}">
+          ${hoursBefore >= 2
+            ? `Hủy trước giờ chơi ≥ 2 giờ: Hoàn lại tiền cọc <b>${fmtMoney(refund)}</b>.`
+            : `Hủy sát giờ (< 2 giờ): Không hoàn lại tiền cọc <b>${fmtMoney(bk.deposit)}</b>.`}
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" onclick="closeModal('bookingModal')">Quay lại</button>
+          <button class="btn btn-danger" onclick="confirmCancel('${bk.id}', ${refund})">Xác nhận hủy</button>
+        </div>`;
+      openModal('bookingModal');
+    }
+
+    function cancelBookingCore(id, refund = 0) {
+      const bk = state.bookings.find(b => b.id === id);
+      if (!bk) throw new Error('Không tìm thấy phiên đặt sân.');
+      if (bk.status === 'CANCELLED') throw new Error('Không thể chuyển từ "Đã hủy"');
+      if (bk.status === 'COMPLETED') throw new Error('Phiên đã hoàn thành, không thể hủy.');
+
+      // Hoàn trả tồn kho dịch vụ đã đặt kèm phiên khi hủy
+      Object.entries(bk.order || {}).forEach(([pid, qty]) => {
+        const p = state.products.find(x => x.id === pid);
+        if (p && qty > 0) {
+          const unreturned = p.rent ? Math.max(0, qty - (bk.rentReturned || 0)) : qty;
+          p.stock += unreturned;
+        }
+      });
+
+      bk.status = 'CANCELLED';
+      if (refund > 0) bk.paid = Math.max(0, bk.paid - refund);
+      pushNotification(`Đã hủy đặt sân #${bk.id} (${getCourt(bk.courtId)?.code}, ${bk.date} ${fmtHour(bk.startHour)}–${fmtHour(bk.endHour)}) và hoàn trả tồn kho dịch vụ.`);
+      return bk;
+    }
+
+    function confirmCancel(id, refund) {
+      try {
+        const bk = cancelBookingCore(id, refund);
+        closeModal('bookingModal');
+        showToast(`Đã hủy phiên #${bk.id}${refund > 0 ? ` (hoàn cọc ${fmtMoney(refund)})` : ''}.`);
+        renderAll();
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    /* =========================================================================
+       SV4: ĐƠN DỊCH VỤ & THANH TOÁN
+       ========================================================================= */
+    function renderServiceView() {
+      const eligible = state.bookings.filter(b => b.status !== 'CANCELLED');
+      const sel = $('sv4-bk');
+      sel.innerHTML = eligible.map(b => {
+        const c = getCourt(b.courtId);
+        return `<option value="${b.id}">#${b.id} · ${c ? c.code : b.courtId} · ${b.customerName} (${fmtHour(b.startHour)}–${fmtHour(b.endHour)}) [${STATUS_LABELS[b.status].text}]</option>`;
+      }).join('');
+
+      if (!eligible.some(b => b.id === state.selectedServiceBookingId) && eligible.length) {
+        state.selectedServiceBookingId = eligible[0].id;
+      }
+      sel.value = state.selectedServiceBookingId;
+
+      const bk = state.bookings.find(b => b.id === state.selectedServiceBookingId);
+      if (!bk) return;
+
+      const servTotal = getBookingServiceTotal(bk);
+      const due = Math.max(0, bk.courtFee + servTotal - bk.paid);
+      const isDone = bk.status === 'COMPLETED' || (bk.locked && due <= 0);
+
+      $('sv4-sess-info').innerHTML = `
+        <div class="alert-ok" style="margin-bottom:0;">
+          Phiên <b>#${bk.id}</b> • Trạng thái: <b>${STATUS_LABELS[bk.status].text}</b> • Khách: <b>${bk.customerName}</b>
+        </div>`;
+
+      $('sv4-lock-badge').textContent = bk.locked ? 'Đã chốt đơn' : 'Đang mở';
+      $('sv4-lock-badge').className = 'badge ' + (bk.locked ? 'badge-gray' : 'badge-green');
+
+      $('sv4-prods').innerHTML = state.products.map(p => `
+        <div class="pos-item">
+          <div>
+            <strong>${p.name}</strong>
+            <small>${fmtMoney(p.price)} · còn ${p.stock}${p.rent ? ' · cho thuê' : ''}</small>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="sv4Add('${p.id}', 1)" ${bk.locked || p.stock <= 0 ? 'disabled' : ''}>Thêm</button>
+        </div>`).join('');
+
+      const orderEntries = Object.entries(bk.order || {}).filter(([, q]) => q > 0);
+      $('sv4-order').innerHTML = orderEntries.length ? orderEntries.map(([pid, qty]) => {
+        const p = state.products.find(x => x.id === pid);
+        if (!p) return '';
+        const unreturned = p.rent ? (qty - (bk.rentReturned || 0)) : 0;
+        return `
+          <div class="pos-item">
+            <div>
+              <strong>${p.name} × ${qty}</strong>
+              ${p.rent ? `<small>đã trả ${bk.rentReturned || 0} / ${qty}${unreturned > 0 ? ' (chưa trả đủ)' : ''}</small>` : `<small>${fmtMoney(p.price)} / đơn vị</small>`}
+            </div>
+            <div class="qty-ctrl">
+              <strong>${fmtMoney(p.price * qty)}</strong>
+              <button class="btn btn-secondary btn-sm" onclick="sv4Add('${p.id}', -1)" ${bk.locked ? 'disabled' : ''} aria-label="Bớt">−</button>
+              ${p.rent && unreturned > 0 ? `<button class="btn btn-amber btn-sm" onclick="sv4ReturnRent('${p.id}')">Nhận lại vợt</button>` : ''}
+            </div>
+          </div>`;
+      }).join('') : '<p class="hint">Chưa gọi dịch vụ.</p>';
+
+      $('sv4-court').textContent = fmtMoney(bk.courtFee);
+      $('sv4-serv').textContent = fmtMoney(servTotal);
+      $('sv4-paid').textContent = fmtMoney(bk.paid);
+      $('sv4-due').textContent = fmtMoney(due);
+      $('sv4-pay').disabled = isDone;
+      $('sv4-fill-exact').disabled = isDone;
+    }
+
+    function sv4Add(pid, delta) {
+      const bk = state.bookings.find(b => b.id === state.selectedServiceBookingId);
+      const p = state.products.find(x => x.id === pid);
+      if (!bk || !p || bk.locked) return;
+      const cur = bk.order[pid] || 0;
+      if (delta > 0 && p.stock <= 0) return;
+      if (delta < 0 && p.rent && cur <= (bk.rentReturned || 0)) {
+        $('sv4-msg').textContent = 'Vợt đã trả, không thể bớt.';
+        return;
+      }
+      bk.order[pid] = Math.max(0, cur + delta);
+      if (bk.order[pid] === 0) delete bk.order[pid];
+      p.stock -= delta;
+      $('sv4-msg').textContent = '';
+      renderAll();
+    }
+
+    function sv4ReturnRent(pid) {
+      const bk = state.bookings.find(b => b.id === state.selectedServiceBookingId);
+      const p = state.products.find(x => x.id === pid);
+      if (!bk || !p) return;
+      const rented = bk.order[pid] || 0;
+      if ((bk.rentReturned || 0) < rented) {
+        bk.rentReturned = (bk.rentReturned || 0) + 1;
+        p.stock += 1;
+        $('sv4-msg').textContent = '';
+        showToast('Đã nhận lại 1 vợt về kho.');
+        renderAll();
+      }
+    }
+
+    $('sv4-fill-exact').onclick = () => {
+      const bk = state.bookings.find(b => b.id === state.selectedServiceBookingId);
+      if (!bk) return;
+      const due = Math.max(0, bk.courtFee + getBookingServiceTotal(bk) - bk.paid);
+      $('sv4-amt').value = due;
+    };
+
+    $('sv4-pay').onclick = () => {
+      const bk = state.bookings.find(b => b.id === state.selectedServiceBookingId);
+      if (!bk) return;
+      const rentProd = state.products.find(p => p.rent);
+      const rentedQty = rentProd ? (bk.order[rentProd.id] || 0) : 0;
+      if ((bk.rentReturned || 0) < rentedQty) {
+        $('sv4-rcp').innerHTML = '<div class="alert-error">Còn vợt chưa trả, chưa thể thanh toán.</div>';
+        return;
+      }
+      const amt = Number($('sv4-amt').value);
+      const due = Math.max(0, bk.courtFee + getBookingServiceTotal(bk) - bk.paid);
+      if (!amt || amt <= 0) {
+        $('sv4-rcp').innerHTML = '<div class="alert-error">Nhập số tiền lớn hơn 0.</div>';
+        return;
+      }
+      const method = $('sv4-method').value;
+      bk.locked = true;
+      bk.paid += Math.min(amt, due);
+      $('sv4-amt').value = '';
+
+      if (amt >= due) {
+        bk.status = 'COMPLETED';
+        $('sv4-rcp').innerHTML = `<div class="alert-ok">Đã thanh toán đủ (${method}). Tiền thừa: <b>${fmtMoney(amt - due)}</b>. Lượt đặt sân đã hoàn thành.</div>`;
+        pushNotification(`Tất toán hoàn tất phiên #${bk.id} (${fmtMoney(bk.paid)} — ${method}).`);
+        showToast(`Đã hoàn tất thanh toán phiên #${bk.id}.`);
+      } else {
+        $('sv4-rcp').innerHTML = `<div class="alert-warn">Thanh toán một phần (${fmtMoney(amt)} — ${method}), còn thiếu <b>${fmtMoney(due - amt)}</b>.</div>`;
+        showToast(`Đã ghi nhận thanh toán một phần cho #${bk.id}.`);
+      }
+      renderAll();
+    };
+
+    /* =========================================================================
+       SV5: BÁO CÁO DOANH THU (tích hợp từ report.html)
+       ========================================================================= */
+    function renderReportView() {
+      const isAdmin = state.currentUser && state.currentUser.role === 'ADMIN';
+      if (!isAdmin) {
+        $('rep-denied').classList.remove('hidden');
+        $('rep-content').classList.add('hidden');
+        return;
+      }
+      $('rep-denied').classList.add('hidden');
+      $('rep-content').classList.remove('hidden');
+
+      const from = $('rep-from').value;
+      const to = $('rep-to').value;
+      const err = $('rep-error');
+
+      if (!from || !to || from > to) {
+        err.textContent = 'Khoảng ngày không hợp lệ ("Từ ngày" phải nhỏ hơn hoặc bằng "Đến ngày").';
+        err.classList.remove('hidden');
+        $('rep-results').classList.add('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      $('rep-results').classList.remove('hidden');
+
+      // Lọc các phiên đã hoàn thành (COMPLETED) trong khoảng ngày
+      const completed = state.bookings.filter(b =>
+        b.status === 'COMPLETED' && b.date >= from && b.date <= to
+      );
+
+      let totalCourt = 0, totalService = 0;
+      const byDay = {};
+      const byCourt = {};
+
+      completed.forEach(b => {
+        const sFee = getBookingServiceTotal(b);
+        totalCourt += b.courtFee;
+        totalService += sFee;
+
+        if (!byDay[b.date]) byDay[b.date] = { date: b.date, court: 0, service: 0, total: 0 };
+        byDay[b.date].court += b.courtFee;
+        byDay[b.date].service += sFee;
+        byDay[b.date].total += b.courtFee + sFee;
+
+        if (!byCourt[b.courtId]) byCourt[b.courtId] = { courtId: b.courtId, count: 0, court: 0, service: 0, total: 0 };
+        byCourt[b.courtId].count += 1;
+        byCourt[b.courtId].court += b.courtFee;
+        byCourt[b.courtId].service += sFee;
+        byCourt[b.courtId].total += b.courtFee + sFee;
+      });
+
+      const grandTotal = totalCourt + totalService;
+      $('stat-total').textContent = fmtMoney(grandTotal);
+      $('stat-court').textContent = fmtMoney(totalCourt);
+      $('stat-service').textContent = fmtMoney(totalService);
+      $('stat-count').textContent = String(completed.length);
+
+      if (completed.length === 0) {
+        $('rep-empty').classList.remove('hidden');
+        $('rep-charts-wrap').classList.add('hidden');
+        return;
+      }
+
+      $('rep-empty').classList.add('hidden');
+      $('rep-charts-wrap').classList.remove('hidden');
+
+      const days = Object.values(byDay).sort((a, b) => a.date.localeCompare(b.date));
+      const maxDay = Math.max(...days.map(d => d.total), 1);
+      $('rep-chart').innerHTML = days.map(d => {
+        const courtPct = (d.court / maxDay) * 100;
+        const servPct = (d.service / maxDay) * 100;
+        return `
+          <div class="rep-bar-row">
+            <strong>${d.date}</strong>
+            <div class="rep-bar-track" title="Sân: ${fmtMoney(d.court)} | Dịch vụ: ${fmtMoney(d.service)}">
+              <div class="rep-bar-court" style="width:${courtPct}%"></div>
+              <div class="rep-bar-serv" style="width:${servPct}%"></div>
+            </div>
+            <div class="rep-bar-val">${fmtMoney(d.total)}</div>
+          </div>`;
+      }).join('');
+
+      const courtsRows = Object.values(byCourt).sort((a, b) => b.total - a.total);
+      $('court-rows').innerHTML = courtsRows.map(row => {
+        const c = getCourt(row.courtId);
+        return `
+          <tr>
+            <td><strong>${c ? `${c.code} — ${c.name}` : row.courtId}</strong></td>
+            <td class="text-right">${row.count}</td>
+            <td class="text-right">${fmtMoney(row.court)}</td>
+            <td class="text-right">${fmtMoney(row.service)}</td>
+            <td class="text-right"><strong>${fmtMoney(row.total)}</strong></td>
+          </tr>`;
+      }).join('');
+    }
+
+    $('rep-filter').addEventListener('submit', e => {
+      e.preventDefault();
+      renderReportView();
+    });
+
+    /* =========================================================================
+       DEMO BA KỊCH BẢN KIỂM THỬ (tích hợp từ demo.html)
+       ========================================================================= */
+    function renderDemoView() {
+      $('demo-notif-count').textContent = `${state.notifications.length} thông báo`;
+      $('demo-notif-list').innerHTML = state.notifications.slice().reverse().map(m =>
+        `<li class="muted">• ${m}</li>`
+      ).join('');
+    }
+
+    function createDemoLogger(id) {
+      const list = $(id);
+      list.replaceChildren();
+      let failed = false;
+      const add = (cls, text) => {
+        const li = document.createElement('li');
+        if (cls) li.className = cls;
+        li.textContent = text;
+        list.append(li);
+      };
+      return {
+        info: text => add('muted', text),
+        check(label, actual, expected, fmt = String) {
+          const good = actual === expected;
+          if (!good) failed = true;
+          add(good ? 'ok' : 'error', `${good ? '✔' : '✘'} ${label}: ${fmt(actual)}${good ? '' : ` (mong đợi ${fmt(expected)})`}`);
+        },
+        step(label, fn) {
+          try {
+            return fn();
+          } catch (e) {
+            failed = true;
+            add('error', `✘ ${label}: ${e.message}`);
+            return null;
+          }
+        },
+        expectError(label, fn, message) {
+          try {
+            fn();
+            failed = true;
+            add('error', `✘ ${label}: đáng lẽ phải báo lỗi`);
+          } catch (e) {
+            const good = e.message === message;
+            if (!good) failed = true;
+            add(good ? 'ok' : 'error', `${good ? '✔' : '✘'} ${label}: báo lỗi "${e.message}"`);
+          }
+        },
+        hint(text) {
+          if (failed) add('muted', text);
+        }
+      };
+    }
+
+    function demoCreateBooking({ customerId, courtId, date, startHour, endHour, note }) {
+      const c = getCourt(courtId);
+      if (!c || c.status !== 'ACTIVE') throw new Error('Sân không khả dụng.');
+      const conflict = hasConflict(courtId, date, startHour, endHour);
+      if (conflict) throw new Error(`Trùng giờ với phiên #${conflict.id}`);
+      const u = state.customers.find(x => x.id === customerId) || state.customers[0];
+      const quote = calcRangeQuote(courtId, date, startHour, endHour, u.discount);
+      const newId = 'BK-2612-' + String(state.bookings.length + 25).padStart(3, '0');
+      const bk = {
+        id: newId, customerId: u.id, customerName: u.name, customerPhone: u.phone,
+        tier: u.tier, discount: u.discount, courtId, date, startHour, endHour,
+        courtFee: quote.total, deposit: quote.deposit, paid: quote.deposit, status: 'CONFIRMED',
+        note: note || '', order: {}, rentReturned: 0, locked: false
+      };
+      state.bookings.unshift(bk);
+      pushNotification(`Đặt sân #${bk.id} (${c.code}, ${date} ${fmtHour(startHour)}–${fmtHour(endHour)}) cho ${u.name}.`);
+      return bk;
+    }
+
+    function runDemoA() {
+      const log = createDemoLogger('out-a');
+      const slotText = (courtId, dateStr) => {
+        const busy = state.bookings.filter(b => b.courtId === courtId && b.date === dateStr && b.status !== 'CANCELLED');
+        return busy.length ? busy.map(s => `#${s.id} ${fmtHour(s.startHour)}–${fmtHour(s.endHour)}`).join(', ') : '(trống)';
+      };
+
+      const make = (label, customerId, courtId, expectedFee) => {
+        const bk = log.step(label, () => demoCreateBooking({
+          customerId, courtId, date: '2026-12-22', startHour: 10, endHour: 12, note: 'Demo kịch bản (a)'
+        }));
+        if (!bk) return;
+        log.info(`${label}: đã tạo đặt sân #${bk.id}, trạng thái ${bk.status}`);
+        log.check(`Tiền sân (${label})`, bk.courtFee, expectedFee, fmtMoney);
+      };
+
+      make('Sân S01, Trần Văn Nam (Thường)', 'u1', 'c1', 150000);
+      make('Sân S02, Lê Thị Hà (VIP -10%)', 'u2', 'c2', 135000);
+      log.info(`Lịch sân S01 ngày 22/12: ${slotText('c1', '2026-12-22')}`);
+      log.info(`Lịch sân S02 ngày 22/12: ${slotText('c2', '2026-12-22')}`);
+      log.info(`Thông báo mới nhất: ${state.notifications.at(-1) ?? '(chưa có)'}`);
+      log.hint('Nếu báo trùng giờ: kịch bản (a) đã chạy rồi. Nhấn "Khôi phục dữ liệu mẫu" để chạy lại.');
+      renderDemoView();
+    }
+
+    function runDemoC() {
+      const log = createDemoLogger('out-c');
+      const racket = state.products.find(p => p.id === 'p5');
+      const bk5 = state.bookings.find(b => b.id === 'BK-2612-005');
+      const initStock = racket.stock;
+
+      log.check('Tồn kho vợt thuê trước khi thêm', racket.stock, initStock);
+      const added = log.step('Thêm 1 vợt vào đặt sân #BK-2612-005', () => {
+        if (!bk5 || bk5.status === 'CANCELLED') throw new Error('Không thể thêm dịch vụ vào đặt sân đã hủy');
+        if (racket.stock < 1) throw new Error('Hết tồn kho vợt thuê');
+        bk5.order.p5 = (bk5.order.p5 || 0) + 1;
+        racket.stock -= 1;
+        return bk5.order.p5;
+      });
+
+      if (added) {
+        log.info(`Dòng dịch vụ vợt thuê trên #BK-2612-005: ${added} × ${fmtMoney(racket.price)}`);
+        log.check('Tồn kho sau khi thêm', racket.stock, initStock - 1);
+
+        const returned = log.step('Trả 1 vợt', () => {
+          const unreturned = (bk5.order.p5 || 0) - (bk5.rentReturned || 0);
+          if (unreturned < 1) throw new Error('Số lượng trả vượt quá số chưa trả (còn 0)');
+          bk5.rentReturned += 1;
+          racket.stock += 1;
+          return bk5.rentReturned;
+        });
+
+        if (returned) {
+          log.check('Số vợt đã trả trên phiên', returned, 1);
+          log.check('Tồn kho sau khi trả', racket.stock, initStock);
+        }
+
+        log.expectError('Trả thêm lần nữa', () => {
+          const unreturned = (bk5.order.p5 || 0) - (bk5.rentReturned || 0);
+          if (unreturned < 1) throw new Error('Số lượng trả vượt quá số chưa trả (còn 0)');
+        }, 'Số lượng trả vượt quá số chưa trả (còn 0)');
+      }
+
+      log.hint('Nếu báo đã hủy: kịch bản (b) đã chạy trước. Nhấn "Khôi phục dữ liệu mẫu", chạy (c) rồi mới chạy (b).');
+      renderDemoView();
+    }
+
+    function runDemoB() {
+      const log = createDemoLogger('out-b');
+      const water = state.products.find(p => p.id === 'p4');
+      const waterBefore = water.stock;
+      const slotText21 = () => {
+        const busy = state.bookings.filter(b => b.courtId === 'c1' && b.date === '2026-12-21' && b.status !== 'CANCELLED');
+        return busy.length ? busy.map(s => `#${s.id} ${fmtHour(s.startHour)}–${fmtHour(s.endHour)}`).join(', ') : '(trống)';
+      };
+
+      log.check('Tồn kho nước suối trước khi hủy', water.stock, waterBefore);
+      log.info(`Lịch sân S01 ngày 21/12 trước khi hủy: ${slotText21()}`);
+      const msgBefore = state.notifications.length;
+
+      const cancelled = log.step('Hủy đặt sân #BK-2612-005', () => cancelBookingCore('BK-2612-005', 45000));
+      if (cancelled) {
+        log.check('Trạng thái đặt sân #BK-2612-005', cancelled.status, 'CANCELLED');
+        const stillBusy = state.bookings.some(b => b.id === 'BK-2612-005' && b.status !== 'CANCELLED');
+        log.check('Lịch sân S01 còn khung của #BK-2612-005', stillBusy, false, v => (v ? 'còn' : 'đã trống'));
+        log.info(`Lịch sân S01 ngày 21/12 sau khi hủy: ${slotText21()}`);
+        log.check('Tồn kho nước suối sau khi hủy', water.stock, waterBefore + 1);
+        log.check('Số thông báo mới', state.notifications.length - msgBefore, 1);
+        log.info(`Thông báo mới nhất: ${state.notifications.at(-1) ?? '(chưa có)'}`);
+      }
+
+      log.hint('Nếu báo không thể chuyển từ "Đã hủy": kịch bản (b) đã chạy rồi. Nhấn "Khôi phục dữ liệu mẫu" để chạy lại.');
+      renderDemoView();
+    }
+
+    $('run-a').addEventListener('click', runDemoA);
+    $('run-c').addEventListener('click', runDemoC);
+    $('run-b').addEventListener('click', runDemoB);
+    $('run-all').addEventListener('click', () => { runDemoA(); runDemoC(); runDemoB(); });
+    $('demo-reset').addEventListener('click', () => {
+      const curUser = state.currentUser;
+      const curView = state.activeView;
+      state = createInitialState();
+      state.currentUser = curUser;
+      state.activeView = curView;
+      ['out-a', 'out-c', 'out-b'].forEach(id => $(id).replaceChildren());
+      initClocks();
+      renderAll();
+      showToast('Đã khôi phục toàn bộ dữ liệu mẫu ban đầu.');
+    });
+
+    /* =========================================================================
+       RENDER TỔNG & GẮN SỰ KIỆN
+       ========================================================================= */
+    function renderAll() {
+      if (state.activeView === 'dashboard') renderDashboard();
+      if (state.activeView === 'search') renderSearchView();
+      if (state.activeView === 'courts') renderCourtsView();
+      if (state.activeView === 'pricing') renderPricingView();
+      if (state.activeView === 'book') renderBookView();
+      if (state.activeView === 'detail') renderDetailView();
+      if (state.activeView === 'service') renderServiceView();
+      if (state.activeView === 'report') renderReportView();
+      if (state.activeView === 'demo') renderDemoView();
+    }
+
+    document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.body.dataset.theme = btn.dataset.theme;
+        document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    document.querySelectorAll('[data-close]').forEach(el => {
+      el.addEventListener('click', () => closeModal(el.dataset.close));
+    });
+
+    ['sr-date', 'sr-type', 'sr-period', 'sr-query'].forEach(id => {
+      $(id).addEventListener('input', renderSearchView);
+      $(id).addEventListener('change', renderSearchView);
+    });
+
+    $('btnAddCourt').onclick = openAddCourt;
+    ['searchCourt', 'filterCourtType', 'filterCourtStatus'].forEach(id => {
+      $(id).addEventListener('input', renderCourtsView);
+      $(id).addEventListener('change', renderCourtsView);
+    });
+    $('scheduleDate').onchange = () => {
+      $('scheduleDayType').value = getDayTypeFromDate($('scheduleDate').value);
+      renderScheduleGrid();
+    };
+    $('scheduleDayType').onchange = renderScheduleGrid;
+
+    $('btnAddRule').onclick = openAddRule;
+    ['filterRuleCourt', 'filterRuleDay', 'filterRuleActive'].forEach(id => {
+      $(id).addEventListener('change', renderPricingView);
+    });
+
+    $('bk-proxy').onchange = () => { renderBookCustomerInput(); renderBookPanel(); };
+    ['bk-date', 'bk-court', 'bk-start', 'bk-end', 'bk-note'].forEach(id => {
+      $(id).addEventListener('change', renderBookView);
+      $(id).addEventListener('input', renderBookPanel);
+    });
+    $('bk-race').onclick = () => {
+      state.raceNext = !state.raceNext;
+      showToast(state.raceNext ? 'Đã bật mô phỏng đặt trùng cho lần xác nhận tiếp theo.' : 'Đã tắt mô phỏng đặt trùng.');
+      renderBookPanel();
+    };
+    $('bk-pick').onchange = () => {
+      state.selectedBookingId = $('bk-pick').value;
+      renderDetailView();
+    };
+
+    $('sv4-bk').onchange = () => {
+      state.selectedServiceBookingId = $('sv4-bk').value;
+      $('sv4-msg').textContent = '';
+      $('sv4-rcp').innerHTML = '';
+      $('sv4-amt').value = '';
+      renderServiceView();
+    };
+
+    initClocks();
+    applyUserRoleUI();
+    renderAll();
+  </script>
+</body>
+</html>
