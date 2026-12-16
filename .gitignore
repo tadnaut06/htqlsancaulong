@@ -1,0 +1,6 @@
+.obsidian/
+.vscode/
+node_modules/
+*.tmp
+.DS_Store
+Thumbs.db

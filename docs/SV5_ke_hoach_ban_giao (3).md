@@ -1,6 +1,6 @@
 # SV5 – Hệ thống đặt sân cầu lông: file bàn giao
 
-Cập nhật: 14/12/2026, sau T10 và lần chạy thử tích hợp. Đây là nguồn duy nhất, thay cho mọi bản kế hoạch cũ.
+Cập nhật: 16/12/2026, sau T11 (kiểm thử tích hợp toàn bộ trên bộ file thật) và chuẩn hóa kho cục bộ. Đây là nguồn duy nhất, thay cho mọi bản kế hoạch cũ.
 
 ## 0. Cách dùng (AI đọc trước)
 
@@ -499,7 +499,7 @@ Trạng thái: chưa / đang làm / dở / xong. Chi tiết từng task (hành v
 | T8 | xong | presentation/demo.html (đã chạy thử trên Chromium, 18 kiểm tra đạt, với BookingService **thử rút gọn**; chưa chạy với bộ file thật của bạn; mục 13) |
 | T9 | xong | docs/T9_muc_6_1_6_4.md (mục 6.1 và 6.4, tiếng Việt, 4 sơ đồ mermaid đã vẽ thử được; soát lại ba lần, lần 3 có 5 lỗi (kể cả vẽ lại Hình 6.4), lần 4 đối chiếu mã thật, thêm 6 sửa; chi tiết mục 13) |
 | T10 | xong | docs/T10_muc_8.md (mục 8: Strategy + Dependency Injection, Observer qua EventBus, mỗi pattern đủ 5 ý kèm trích code; 2 sơ đồ mermaid đã vẽ thử được; soát lại lần 3 và 4 (mã thật), sửa "nơi nhận tự đăng ký" và cách mô tả chống trùng giờ; chi tiết mục 13) |
-| T11 | chưa | |
+| T11 | xong | Kiểm thử tích hợp toàn bộ `sv5/` trên bộ file thật (14/14 check Node + 24/24 check Edge CDP headless); sửa lệch `<header class="topbar">` ở `report.html` và `demo.html` cho khớp `theme.css` |
 | T12 | chưa | |
 | T13 | chưa | |
 
@@ -528,12 +528,13 @@ Mục này ghi **mọi thứ đã làm, đã quyết, đã kiểm thử và còn
 | application/inventoryService.js | T5 | Xong (nhận bản có sẵn, soát khớp mục 7) | Node, chạy tích hợp file thật 14/12 |
 | application/listeners.js | T5 | Xong | Node, repo giả |
 | application/billingService.js | T6 | Xong | Node, repo giả, 46 kiểm tra đạt |
-| presentation/report.html, report.js | T7 | Xong | Chromium (Playwright), `theme.css` và `container.js` giả, 24 kiểm tra đạt |
-| presentation/demo.html | T8 | Xong | Chromium, `container.js` thử (BookingService rút gọn), 18 kiểm tra đạt |
+| presentation/report.html, report.js | T7, T11 | Xong (T11 sửa `<header>` khớp `theme.css`) | Edge headless (CDP) trên file thật `sv5/`, 24 kiểm tra toàn luồng đạt |
+| presentation/demo.html | T8, T11 | Xong (T11 sửa `<header>` khớp `theme.css`) | Edge headless (CDP) trên file thật `sv5/`, 3 kịch bản (a, c, b) đạt |
 | docs/T9_muc_6_1_6_4.md | T9 | Xong (văn bản, không phải mã; nằm ngoài `sv5/`, xem mục 14) | 4 sơ đồ mermaid vẽ thử bằng mermaid 10.9.8 trên Chromium, đạt |
 | docs/T10_muc_8.md | T10 | Xong (văn bản; nằm ngoài `sv5/`) | 2 sơ đồ mermaid vẽ thử bằng mermaid 10.9.8 trên Chromium, đạt; đối chiếu mã trong mục 7 |
+| docs/SV5_gop_y_nhom_va_doi_chieu_bao_ve.md | T11/T12 | Xong (checklist góp ý nhóm & bảng đối chiếu bảo vệ SV5) | Đối chiếu trực tiếp với `main`, `sv1`–`sv4` |
 
-**Chưa có:** không còn file nào của T0 đến T10. Còn T11 (bạn chạy Live Server và gửi lỗi), T12 (nộp), T13 (bảo vệ).
+**Chưa có:** không còn file code nào. Còn T12 (gửi SV1 kiểm tra ảnh/ghép bản cuối) và T13 (bảo vệ).
 
 ### 13.2 Hành vi và quyết định ngoài hợp đồng
 
@@ -717,18 +718,20 @@ Môi trường: sandbox của AI, Node và Chromium chạy qua Playwright, kèm 
 - **inventoryService.js:** **chưa chạy thử** (cần `data/repositories.js` thật). Cần thử: hủy booking 5 → tồn nước 99 → 100; thêm 1 vợt vào booking 5 (10 → 9) rồi trả (9 → 10); trả quá số lượng; trả sản phẩm không phải RENTAL; thêm dịch vụ khi booking COMPLETED/CANCELLED; thiếu kho thì không ghi gì.
 - **BillingService (Node, 46 kiểm tra đạt):** chạy với repo giả theo mục 4 và dữ liệu mẫu mục 7, `bookingService` giả (chỉ `getBooking`, `complete`) và `InventoryService` thật. Đạt: báo cáo 07→12 ra 630000 (sân 580000, dịch vụ 50000, 3 lượt), `byDay` 180000/210000/240000, `byCourt` Sân 1 420000 (2 lượt), Sân 2 210000; chỉ ngày 08 = 210000; khoảng trống; ngày sai, ngày ngược; tạo hóa đơn booking 5 (70000, UNPAID), gọi lại không nhân đôi, nhận id chuỗi; booking hủy, không tồn tại; số tiền 0, chữ, rỗng, sai phương thức, sai loại, sai `paidAt`, hóa đơn không có, trả quá số; cọc → PARTIAL và không vào báo cáo; thêm dịch vụ sau cọc rồi tính lại (120000); trả đủ → PAID, booking CONFIRMED giữ nguyên; trả đủ khi CHECKED_IN → COMPLETED (cọc thì chưa); PAID → PARTIAL khi thêm dịch vụ; khoản FAILED bị bỏ qua; ngày tính theo khoản SUCCESS muộn nhất. **Chưa** chạy với `BookingService` và `repositories.js` thật.
 - **BookingService (Node, 51 kiểm tra đạt):** số mục 7 (120000, 108000, 160000, 240000, giá Chủ nhật 90 phút = 180000); trùng giờ, liền kề, khác sân, khác ngày, lượt CANCELLED, `excludeId` (số và chuỗi); dữ liệu sai (giờ, ngày không có thật, không có sân, ngoài luật giá, khách sai, sân bảo trì); đủ vòng đời 5 trạng thái và các chuyển trạng thái bị chặn; đổi lịch (tính lại giá khách quen, đổi sân và ngày, trùng người khác, lỗi thì dữ liệu giữ nguyên); hủy booking 5 thì khung giờ trống lại; `getBooking` trả bản sao; sự kiện phát đúng số lượng và nội dung.
-- **Tích hợp domain + data + application (Node, file thật, 14/12): 30 kiểm tra đạt, 0 sai.** Chỉ giả `sessionStorage`. Gồm: đăng nhập, báo cáo 630000, kịch bản a/c/b gọi thẳng service, trả kho khi hủy, thiếu kho không ghi, cọc → tính lại → trả đủ → COMPLETED, không có lỗi nơi nhận. 5 file chép nguyên khớp mục 7 từng ký tự (bỏ dòng EOF); 4 đoạn code trong T10 khớp file thật. Thay cho các ghi chú "chưa chạy với file thật" của domain, data, application ở trên. **Chưa** kiểm `presentation/*` (không được gửi).
+- **Tích hợp toàn bộ `sv5/` trên bộ file thật (16/12, T11):**
+  - **Node.js (14/14 kiểm tra đạt):** chạy trực tiếp `sv5/application/container.js` (chỉ giả `sessionStorage`) — Auth, báo cáo `630000`, kịch bản `(a)`, `(c)`, `(b)`, và vòng đời đầy đủ `confirm → checkIn → createInvoice → recordPayment → COMPLETED`.
+  - **Microsoft Edge headless qua CDP + HTTP server tĩnh phục vụ `sv5/` (24/24 kiểm tra đạt, 0 lỗi JS):** kiểm tra chuyển hướng chưa đăng nhập, đăng nhập sai, `CUSTOMER → booking.html`, `STAFF → dashboard.html` (không có link báo cáo, bị chặn ở `report.html`), `ADMIN → dashboard.html → report.html` (`630.000 đ`, `580.000 đ`, `50.000 đ`, `3`, 3 cột biểu đồ, 2 dòng sân, lọc trống, lọc ngày ngược, không cuộn ngang ở `1100px` và `380px`, `<header class="topbar">` căn thẳng hàng), và `demo.html` bấm "Chạy cả ba (a, c, b)" đạt 100% dòng xanh `✔`.
 
 ### 13.5 Tồn đọng, rủi ro, giả định
 
 1. **Dữ liệu giả mất khi chuyển trang.** `db` nằm trong bộ nhớ của từng trang HTML; mỗi lần sang trang khác (hoặc tải lại) là về dữ liệu mẫu. Chỉ phiên đăng nhập (`sessionStorage`) được giữ. Hệ quả: booking tạo ở `booking.html` (SV3) sẽ **không** hiện ở `report.html`; ba kịch bản của `demo.html` chạy trong một trang nên không bị ảnh hưởng. Muốn giữ dữ liệu giữa các trang phải sửa `data/repositories.js` (ví dụ lưu `db` vào `sessionStorage`) — chưa làm, vì ngoài phạm vi và cần nhóm đồng ý.
-2. `report.html` đã có (T7) nhưng chưa thử với `theme.css` và thanh trên cùng thật; xem giả định ở 13.2 T7. Vì dữ liệu giả mất khi chuyển trang (điểm 1), báo cáo luôn hiện dữ liệu mẫu mục 7.
+2. ~~`report.html` đã có nhưng chưa thử với `theme.css` và thanh trên cùng thật.~~ **Đã xử lý ở T11 (16/12):** sửa `<header class="topbar">` ở `report.html` và `demo.html` dùng `<h1>` + `<div class="user">` khớp `theme.css`, đã chạy kiểm tra trên Edge thật. Lưu ý: vì dữ liệu giả vẫn nằm trong RAM từng trang (điểm 1), `report.html` luôn hiển thị dữ liệu mẫu mục 7.
 3. Mật khẩu demo `demo$123456` là giả. Bản thật chỉ lưu hash và kiểm tra ở máy chủ (mục 11).
 4. `sessionStorage` riêng từng tab: mở tab mới phải đăng nhập lại.
 5. Không chặn đặt sân quá khứ; giờ mở cửa chỉ do luật giá quyết định.
-6. Dòng gợi ý tài khoản demo trong `login.html` (xem 13.2).
-7. **GitHub:** ngày 14/12 kiểm tra hai lần, repo `tadnaut06/htqlsancaulong` chỉ có `README.md` trên `main`. Người dùng được hướng dẫn đẩy lên nhánh `sv5`; **chưa xác nhận đã đẩy được**.
-8. **`demo.html` và các trang giao diện chưa chạy với bộ file thật** (service thì đã chạy, 13.4). Nếu `demo.html` báo sai trên máy bạn, nguyên nhân có thể nằm ở `bookingService.js` (T4) hoặc `mockData.js` (T1) chứ chưa chắc ở `demo.html`: gửi lỗi theo mục 0 để xác định.
+6. Dòng gợi ý tài khoản demo trong `login.html` (xem 13.2) — thống nhất giữ lại để tiện demo/chấm bài.
+7. **GitHub & Cục bộ (đã xử lý 16/12):** Đã kiểm chứng toàn bộ 6 nhánh (`main`, `sv1`–`sv5`) trên `tadnaut06/htqlsancaulong`; dọn bản clone trùng trong `New folder/`, chuẩn hóa về một kho duy nhất tại `PHÂN TÍCH THIẾT KẾ HỆ THỐNG\htqlsancaulong` (nhánh `sv5`, bổ sung `.gitignore`). Phần sửa T11 đã commit cục bộ, sẵn sàng push lên `origin/sv5`.
+8. ~~`demo.html` và các trang giao diện chưa chạy với bộ file thật.~~ **Đã kiểm chứng ở T11 (16/12)** trên HTTP server + Edge headless với trọn bộ `sv5/`, toàn bộ 24/24 kiểm tra đạt.
 9. `service_amount` không trừ phần RENTAL đã trả (đã quyết ở T6, lý do: hóa đơn mẫu 2). Nếu nhóm muốn tính khác phải sửa cả dữ liệu mẫu.
 10. Các việc chờ nhóm (mục 4b, 4c, 10) không đổi, chưa có tin mới.
 11. **T9 và T10 là văn bản của riêng SV5**, chưa ai trong nhóm đọc. Cần SV1 xác nhận: số mục (6.1, 6.4, 8), cách đánh số hình, và hai điểm chéo (lỗi nơi nhận ở 6.4.5 và 8.3; trùng giờ ở 6.4.5, 8.4 và mục 7 của SV2) không mâu thuẫn với phần của SV2, SV3, SV4.
@@ -761,6 +764,7 @@ Môi trường: sandbox của AI, Node và Chromium chạy qua Playwright, kèm 
 - **14/12, soát T9 và T10 lần 4:** người dùng gửi 7 file mã thật; đối chiếu bằng cách đọc, tìm thêm 6 chỗ lệch (xem 13.2 T9). Hai chỗ đáng chú ý: mô tả chống trùng giờ (`createBooking` không gọi `checkAvailability`) và bảng 6.1.2 ghi "phân quyền" ở Application trong khi mã đặt nó ở Presentation.
 
 - **14/12, chạy thử tích hợp:** người dùng gửi đủ domain, data, application, T9, T10. 30 kiểm tra đạt (13.4). Sửa T10 8.2 (ví dụ giá thiếu chữ "ngày thường"; cuối tuần giá khác), mục 6 (phân quyền nằm ở Presentation, khớp T9), bảng 13.1 bị đứt, lệnh Git ở 14.
+- **16/12, chuẩn hóa cục bộ & T11:** đối chiếu đủ 6 nhánh GitHub (`main`, `sv1`–`sv5`); chuẩn hóa 1 kho sạch tại `PHÂN TÍCH THIẾT KẾ HỆ THỐNG\htqlsancaulong` và xóa bản trùng trong `New folder/`. Phát hiện và sửa lỗi `<header class="topbar">` ở `report.html` và `demo.html` (dùng `<h1>` + `<div class="user">` khớp `theme.css`). Chạy kiểm thử bộ file thật đạt 14/14 Node + 24/24 Edge headless (CDP). Bổ sung `.gitignore` và `docs/SV5_gop_y_nhom_va_doi_chieu_bao_ve.md`.
 
 ### 13.7 Mẫu ghi chú cho task tiếp theo
 
@@ -824,5 +828,5 @@ File thử tạm (ví dụ `t.mjs`, file giả thay `billingService.js`), `node_
 
 | Việc | Trạng thái |
 |---|---|
-| Đã đẩy nhánh `sv5` lên GitHub | **Chưa xác nhận** (người dùng cập nhật dòng này sau khi đẩy) |
-| Commit gần nhất | |
+| Đã đẩy nhánh `sv5` lên GitHub | Đã có trên `origin/sv5` tới `c3e26fb`; bản sửa T11 đang ở commit cục bộ sẵn sàng push |
+| Commit gần nhất | `T11: fix topbar headers, add gitignore, update handoff and defense guide` (cục bộ) |
