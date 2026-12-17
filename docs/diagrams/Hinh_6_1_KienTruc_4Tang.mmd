@@ -1,0 +1,6 @@
+flowchart TD
+  P["Presentation<br/>(index.html, app.js, 7 views SV1–SV5)"] --> CT["Composition Root<br/>(application/container.js)"]
+  CT --> A["Application / Service<br/>(Auth, Court, Booking, Inventory, Billing, Listeners)"]
+  A --> D["Domain / Business<br/>(bookingStatus.js, pricingStrategy.js, eventBus.js)"]
+  A --> R["Data Access<br/>(repositories.js + sessionRepo)"]
+  R --> DB[("Database<br/>mockData.js + localStorage / PostgreSQL 8 bảng")]

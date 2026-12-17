@@ -1,0 +1,12 @@
+flowchart TB
+  BIL["BillingSubsystem<br/>(IBillingService → BillingService)"]
+  INV["InventorySubsystem<br/>(IInventoryService → InventoryService)"]
+  BK["BookingSubsystem<br/>(IBookingService → BookingService)"]
+  CT["CourtSubsystem<br/>(ICourtService → CourtService)"]
+  EB(["EventBus<br/>(statusChanged)"])
+
+  BIL -->|"getServiceLines, getUnreturnedRentals"| INV
+  BIL -->|"getBooking, discountForBooking, complete"| BK
+  INV -->|"getBooking"| BK
+  BK -. "publish" .-> EB
+  EB -. "onStatusChanged (hoàn kho khi hủy)" .-> INV

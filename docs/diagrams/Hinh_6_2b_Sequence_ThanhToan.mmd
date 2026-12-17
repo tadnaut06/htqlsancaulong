@@ -1,0 +1,34 @@
+sequenceDiagram
+  autonumber
+  actor NV as Nhân viên quầy
+  participant UI as serviceBillingView «boundary»
+  participant BL as BillingService «control»
+  participant INV as InventoryService «control»
+  participant BK as BookingService «control»
+  participant RP as Repositories «data»
+
+  NV->>UI: Chọn phiên đang chơi / cần thanh toán
+  UI->>BL: createInvoice(bookingId)
+  BL->>BK: getBooking(bookingId) & discountForBooking(booking)
+  BL->>INV: getServiceLines(bookingId)
+  BL->>RP: invoiceRepo.add/update(court, service, discount, total)
+  BL-->>UI: Trả về hóa đơn chi tiết
+  UI-->>NV: Hiển thị tổng tiền, chiết khấu VIP, đã cọc, còn lại
+
+  loop Đến khi thanh toán đủ hoặc dừng thu cọc
+    NV->>UI: Nhập số tiền, chọn phương thức và loại (DEPOSIT/FINAL)
+    UI->>BL: recordPayment(invoiceId, {amount, method, type})
+    alt Đợt FINAL hoặc trả đủ mà còn đồ thuê chưa trả
+      BL->>INV: getUnreturnedRentals(bookingId)
+      INV-->>BL: Danh sách vợt/giày chưa trả
+      BL-->>UI: Ném lỗi "Còn N đồ thuê chưa trả"
+      NV->>UI: Bấm "Nhận lại" ghi nhận trả vợt
+      UI->>INV: returnRental(bookingServiceId, 1)
+    else Hợp lệ
+      BL->>RP: paymentRepo.add(SUCCESS) & cập nhật payment_status
+      opt Hóa đơn đạt PAID và booking đang CHECKED_IN
+        BL->>BK: complete(bookingId)
+      end
+      BL-->>UI: Trả về giao dịch thành công
+    end
+  end

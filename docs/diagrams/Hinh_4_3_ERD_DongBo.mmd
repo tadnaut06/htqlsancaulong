@@ -1,0 +1,79 @@
+erDiagram
+  Users ||--o{ Bookings : "places (customer_id)"
+  Users |o--o{ Bookings : "confirms (staff_id)"
+  Courts ||--o{ PricingRules : "has"
+  Courts ||--o{ Bookings : "reserved_in"
+  Bookings ||--o{ BookingServices : "contains"
+  Products ||--o{ BookingServices : "ordered_as"
+  Bookings ||--o| Invoices : "billed_by"
+  Invoices ||--o{ Payments : "paid_via"
+
+  Users {
+    int user_id PK
+    string full_name
+    string phone UK
+    string email UK
+    string role
+    string customer_tier
+    boolean is_active
+  }
+  Courts {
+    int court_id PK
+    string court_code UK
+    string court_name
+    string court_type
+    string status
+  }
+  PricingRules {
+    int rule_id PK
+    int court_id FK
+    string day_type
+    time start_time
+    time end_time
+    numeric price_per_hour
+    boolean is_active
+  }
+  Bookings {
+    int booking_id PK
+    int customer_id FK
+    int staff_id FK
+    int court_id FK
+    date booking_date
+    time start_time
+    time end_time
+    numeric court_fee
+    string status
+  }
+  Products {
+    int product_id PK
+    string product_name UK
+    string product_type
+    string unit
+    numeric unit_price
+    int stock_quantity
+  }
+  BookingServices {
+    int booking_service_id PK
+    int booking_id FK
+    int product_id FK
+    int quantity
+    int returned_quantity
+    numeric unit_price
+  }
+  Invoices {
+    int invoice_id PK
+    int booking_id FK
+    numeric court_amount
+    numeric service_amount
+    numeric discount_amount
+    numeric total_amount
+    string payment_status
+  }
+  Payments {
+    int payment_id PK
+    int invoice_id FK
+    numeric amount
+    string payment_method
+    string payment_type
+    string status
+  }

@@ -1,0 +1,6 @@
+flowchart LR
+  CT["container.js"] -. "subscribe khi khởi động" .-> EB
+  BS["BookingService<br/>(bên phát)"] -->|"publish statusChanged"| EB["EventBus<br/>(domain)"]
+  EB --> SL["ScheduleListener<br/>(busySlots)"]
+  EB --> IS["InventoryService<br/>(hoàn kho khi CANCELLED)"]
+  EB --> NL["NotificationListener<br/>(nhật ký tiếng Việt)"]

@@ -1,0 +1,23 @@
+classDiagram
+  class BookingService {
+    -selectStrategy
+    +quotePrice(data)
+    +createBooking(data)
+    +reschedule(bookingId, data)
+    +discountForBooking(booking)
+  }
+  class selectPricingStrategy {
+    <<function>>
+  }
+  class StandardPricing {
+    +calculate(booking, rules)
+    +discountFor(grossFee)
+  }
+  class VipPricing {
+    +calculate(booking, rules)
+    +discountFor(grossFee)
+  }
+  StandardPricing <|-- VipPricing
+  BookingService --> selectPricingStrategy : tiêm qua constructor (DI)
+  selectPricingStrategy ..> StandardPricing : STANDARD (0%)
+  selectPricingStrategy ..> VipPricing : VIP (-10% vào discount_amount)

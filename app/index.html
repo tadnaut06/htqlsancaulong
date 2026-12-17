@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cầu Lông Pro — Hệ thống Quản lý Sân Cầu Lông</title>
+  <link rel="stylesheet" href="./presentation/styles.css" />
+</head>
+<body>
+  <div id="login-root" class="login-screen" hidden></div>
+
+  <div id="app-shell" class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">CL</div>
+        <div>
+          <div class="brand-title">Cầu Lông Pro</div>
+          <div class="brand-sub">Quản lý đặt sân &amp; dịch vụ</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <button type="button" id="btn-reset-demo" class="btn btn-secondary btn-sm btn-full">
+          Khôi phục dữ liệu mẫu
+        </button>
+        <div class="user-card">
+          <div class="user-info">
+            <div class="avatar" id="user-avatar">?</div>
+            <div>
+              <div class="user-name" id="user-name">—</div>
+              <div class="user-role" id="user-role">—</div>
+            </div>
+          </div>
+          <button type="button" id="btn-logout" class="logout-btn">Thoát</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="view-root"></main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./presentation/app.js"></script>
+</body>
+</html>

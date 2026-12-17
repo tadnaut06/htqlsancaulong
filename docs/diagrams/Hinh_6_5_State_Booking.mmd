@@ -1,0 +1,10 @@
+stateDiagram-v2
+  [*] --> PENDING : createBooking (Khách tự đặt)
+  [*] --> CONFIRMED : createBooking (Nhân viên đặt hộ)
+  PENDING --> CONFIRMED : confirm
+  PENDING --> CANCELLED : cancel
+  CONFIRMED --> CHECKED_IN : checkIn
+  CONFIRMED --> CANCELLED : cancel (tự hoàn kho nếu có dịch vụ)
+  CHECKED_IN --> COMPLETED : complete / tất toán PAID
+  COMPLETED --> [*]
+  CANCELLED --> [*]
