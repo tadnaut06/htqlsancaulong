@@ -7,7 +7,7 @@ Phần bàn giao gồm chương 5 và mục 9.4. Khi ghép báo cáo, dùng mụ
 - [Báo cáo Word](01_BaoCao/BaoCao_SV3.docx) dùng để ghép và chỉnh sửa.
 - [Bản PDF](01_BaoCao/BaoCao_SV3.pdf) dùng để xem bố cục cố định.
 - [Markdown](01_BaoCao/BaoCao_SV3.md) dùng đường dẫn tương đối đến thư mục hinh. Giữ nguyên thư mục này khi di chuyển tệp.
-- [Mô hình nguồn](02_MoHinh/SV3_Chuong5.drawio) gồm 3 trang Use Case, 9 trang Activity và 2 trang Analysis Classes. Mở bằng diagrams.net.
+- [Mô hình nguồn](02_MoHinh/SV3_Chuong5.drawio) gồm 3 trang Use Case, 9 trang Activity và 9 trang Analysis Classes (5.4a–5.4i, trang 13–21). Mở bằng diagrams.net.
 - [Prototype](03_Prototype/SV3_DatSan.html) và [hướng dẫn trình diễn](03_Prototype/README.md). Giải nén rồi mở HTML bằng Chrome hoặc Edge.
 
 ## Phân công

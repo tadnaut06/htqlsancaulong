@@ -278,13 +278,43 @@ AccountView, AccountService và BookingStatisticsService là các lớp đề xu
 
 ## 5.4.4 Sơ đồ lớp phân tích
 
-![Các lớp tham gia đặt sân](hinh/5.4a.png)
+Các trang 13–20 của tệp SV3_Chuong5.drawio lần lượt minh họa tám đặc tả ở mục 5.2. Trang 21 trình bày quan hệ tổng thể. Mũi tên nét đứt biểu diễn quan hệ sử dụng. Thứ tự thông điệp được mô tả ở mục 6.2.
 
-**Hình 5.4a – Các lớp tham gia UC02.** Mũi tên nét đứt biểu diễn quan hệ sử dụng giữa các lớp. Hình tập trung vào luồng đặt sân sau khi đã xác định khách. Thứ tự thông điệp được mô tả ở mục 6.2.
+![5.4a – UC02 – Đặt sân](hinh/5.4a.png)
 
-![Quan hệ giữa các lớp thực thể](hinh/5.4b.png)
+**Hình 5.4a – UC02 – Đặt sân.** BookingView nhận sân và khung giờ. BookingService kiểm tra lịch, áp dụng giá theo sân và hạng khách, rồi tạo phiên khi sân vẫn còn trống.
 
-**Hình 5.4b – Quan hệ giữa các lớp thực thể.** Hình thoi đặc đặt tại lớp sở hữu thành phần. Hình thoi rỗng chỉ quan hệ tập hợp. Con số ở mỗi đầu đường nối cho biết số đối tượng ở đầu đó có thể liên kết với một đối tượng ở đầu đối diện.
+![5.4b – UC06 – Check-in](hinh/5.4b.png)
+
+**Hình 5.4b – UC06 – Check-in.** BookingService đối chiếu người thực hiện và phiên đã chọn. Chỉ phiên CONFIRMED được chuyển sang CHECKED_IN.
+
+![5.4c – UC03 – Đổi hoặc hủy lịch](hinh/5.4c.png)
+
+**Hình 5.4c – UC03 – Đổi hoặc hủy lịch.** Khi đổi lịch, BookingService kiểm tra sân và tính lại giá. Khi hủy, sự kiện đổi trạng thái đi qua EventBus để InventoryService hoàn kho phần chưa hoàn. Mũi tên giữa hai lớp điều khiển biểu diễn phối hợp qua sự kiện.
+
+![5.4d – UC09 – Gọi dịch vụ](hinh/5.4d.png)
+
+**Hình 5.4d – UC09 – Gọi dịch vụ.** InventoryService kiểm tra trạng thái phiên và tồn kho trước khi ghi BookingServiceLine. Dòng dịch vụ lưu đơn giá lúc gọi.
+
+![5.4e – UC10 – Ghi nhận trả vợt](hinh/5.4e.png)
+
+**Hình 5.4e – UC10 – Ghi nhận trả vợt.** InventoryService đối chiếu số đã thuê và số đã trả trên BookingServiceLine. Mỗi lần trả chỉ làm tăng tồn kho Product theo số thực nhận.
+
+![5.4f – UC11 – Thanh toán hóa đơn](hinh/5.4f.png)
+
+**Hình 5.4f – UC11 – Thanh toán hóa đơn.** BillingService kiểm tra đồ thuê qua InventoryService trước khi tất toán. Khi hóa đơn PAID, BookingService chỉ kết thúc phiên đang CHECKED_IN.
+
+![5.4g – UC17 – Xem báo cáo doanh thu](hinh/5.4g.png)
+
+**Hình 5.4g – UC17 – Xem báo cáo doanh thu.** BillingService lọc hóa đơn PAID theo ngày giao dịch SUCCESS cuối cùng. Mỗi hóa đơn được tính một lần và được phân nhóm theo sân của phiên đặt.
+
+![5.4h – UC19 – Đăng nhập](hinh/5.4h.png)
+
+**Hình 5.4h – UC19 – Đăng nhập.** AuthService kiểm tra thông tin đăng nhập và trạng thái tài khoản User. Khi xác thực thành công, hệ thống dùng vai trò của người dùng để xác định các chức năng được phép truy cập.
+
+![5.4i – Quan hệ thực thể](hinh/5.4i.png)
+
+**Hình 5.4i – Quan hệ thực thể.** Hình thoi đặc chỉ quan hệ hợp thành, hình thoi rỗng chỉ quan hệ tập hợp. Bội số ở mỗi đầu cho biết số đối tượng có thể liên kết với một đối tượng ở đầu đối diện.
 
 ## 5.4.5 Quan hệ giữa các lớp
 
