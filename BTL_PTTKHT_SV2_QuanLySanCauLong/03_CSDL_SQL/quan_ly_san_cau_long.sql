@@ -1,17 +1,15 @@
 -- ============================================================================
 -- HE THONG QUAN LY SAN CAU LONG - THIET KE CSDL VAT LY (POSTGRESQL)
--- Phu trach: SV2 (Data & Structural Lead)
--- Bao gom: 8 Bang (3NF) | EXCLUDE USING gist | 3+ Index | Trigger | Transaction
+-- Phu trach: SV2 (Data & Structural Lead) — Dong bo lan 1 (Single Source of Truth)
+-- Bao gom: 8 Bang (3NF) | returned_quantity | EXCLUDE USING gist | 6 Index | Trigger | Transaction
 -- ============================================================================
 
--- Bat extension btree_gist de ket hop toan tu '=' voi giao khoang thoi gian '&&'
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
--- Xoa bang cu neu chay lai script nhieu lan (theo thu tu phu thuoc)
 DROP TABLE IF EXISTS Payments, Invoices, BookingServices, Products, Bookings, PricingRules, Courts, Users CASCADE;
 
 -- ============================================================================
--- 1. KHOI TAO 8 BANG COT LOI (ANH XA TU LUOC DO QUAN HE MUC 4.3)
+-- 1. KHOI TAO 8 BANG COT LOI (DONG BO VOI SV5-UNIFIED & SV4-NEW)
 -- ============================================================================
 
 CREATE TABLE Users (
@@ -25,7 +23,6 @@ CREATE TABLE Users (
     customer_tier  VARCHAR(20)  NULL,
     is_active      BOOLEAN      NOT NULL DEFAULT TRUE,
     created_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    -- Chi tai khoan CUSTOMER moi co hang khach hang; STAFF/ADMIN de NULL
     CONSTRAINT chk_users_tier CHECK (
         (role = 'CUSTOMER' AND customer_tier IN ('STANDARD', 'VIP'))
         OR (role <> 'CUSTOMER' AND customer_tier IS NULL)
@@ -39,7 +36,7 @@ CREATE TABLE Courts (
     court_type     VARCHAR(20)  NOT NULL DEFAULT 'STANDARD'
                    CONSTRAINT chk_courts_type CHECK (court_type IN ('STANDARD', 'VIP')),
     status         VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE'
-                   CONSTRAINT chk_courts_status CHECK (status IN ('ACTIVE', 'MAINTENANCE', 'INACTIVE')),
+                   CONSTRAINT chk_courts_status CHECK (status IN ('ACTIVE', 'MAINTENANCE')),
     description    TEXT
 );
 
@@ -48,14 +45,13 @@ CREATE TABLE PricingRules (
     court_id       INT            NOT NULL
                    REFERENCES Courts(court_id) ON UPDATE CASCADE ON DELETE CASCADE,
     day_type       VARCHAR(20)    NOT NULL
-                   CONSTRAINT chk_pricing_day_type CHECK (day_type IN ('WEEKDAY', 'WEEKEND', 'HOLIDAY')),
+                   CONSTRAINT chk_pricing_day_type CHECK (day_type IN ('WEEKDAY', 'WEEKEND')),
     start_time     TIME           NOT NULL,
     end_time       TIME           NOT NULL,
     price_per_hour NUMERIC(12, 2) NOT NULL
                    CONSTRAINT chk_pricing_price CHECK (price_per_hour >= 0),
     is_active      BOOLEAN        NOT NULL DEFAULT TRUE,
     CONSTRAINT chk_pricing_time_order CHECK (end_time > start_time),
-    -- Chong chong lan khung gio gia dang hieu luc tren cung 1 san va loai ngay
     CONSTRAINT ex_pricing_no_overlap
         EXCLUDE USING gist (
             court_id WITH =,
@@ -84,8 +80,6 @@ CREATE TABLE Bookings (
     note           TEXT,
     created_at     TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_bookings_time_order CHECK (end_time > start_time),
-    -- Chong dat trung lich (ke ca chong lan mot phan, VD: 18:00-19:30 va 18:30-20:00)
-    -- Khoang nua mo '[)' van cho phep dat noi tiep sat gio (18:00-19:00 va 19:00-20:00)
     CONSTRAINT ex_bookings_no_overlap
         EXCLUDE USING gist (
             court_id WITH =,
@@ -114,9 +108,11 @@ CREATE TABLE BookingServices (
                        REFERENCES Products(product_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     quantity           INT            NOT NULL
                        CONSTRAINT chk_bs_quantity CHECK (quantity > 0),
+    returned_quantity  INT            NOT NULL DEFAULT 0,
     unit_price         NUMERIC(12, 2) NOT NULL
                        CONSTRAINT chk_bs_price CHECK (unit_price >= 0),
-    created_at         TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at         TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_bs_returned CHECK (returned_quantity >= 0 AND returned_quantity <= quantity)
 );
 
 CREATE TABLE Invoices (
@@ -133,7 +129,7 @@ CREATE TABLE Invoices (
                     CONSTRAINT chk_inv_total_amt CHECK (total_amount >= 0),
     payment_status  VARCHAR(20)    NOT NULL DEFAULT 'UNPAID'
                     CONSTRAINT chk_inv_status CHECK (
-                        payment_status IN ('UNPAID', 'PARTIAL', 'PAID', 'REFUNDED')
+                        payment_status IN ('UNPAID', 'PARTIAL', 'PAID')
                     ),
     issued_at       TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_inv_formula CHECK (total_amount = court_amount + service_amount - discount_amount)
@@ -147,13 +143,13 @@ CREATE TABLE Payments (
                     CONSTRAINT chk_pay_amount CHECK (amount > 0),
     payment_method  VARCHAR(20)    NOT NULL
                     CONSTRAINT chk_pay_method CHECK (
-                        payment_method IN ('CASH', 'BANK_TRANSFER', 'E_WALLET')
+                        payment_method IN ('CASH', 'BANK_TRANSFER')
                     ),
     payment_type    VARCHAR(20)    NOT NULL
                     CONSTRAINT chk_pay_type CHECK (payment_type IN ('DEPOSIT', 'FINAL')),
     status          VARCHAR(20)    NOT NULL DEFAULT 'SUCCESS'
                     CONSTRAINT chk_pay_status CHECK (
-                        status IN ('PENDING', 'SUCCESS', 'FAILED', 'REFUNDED')
+                        status IN ('SUCCESS', 'FAILED')
                     ),
     paid_at         TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -162,94 +158,90 @@ CREATE TABLE Payments (
 -- 2. THIET KE CHI MUC (INDEX) TOI UU TRUY VAN
 -- ============================================================================
 
--- Index 1 (Partial Composite B-Tree): Tai luoi lich dat san theo ngay cuc nhanh
 CREATE INDEX idx_bookings_date_court_time
     ON Bookings (booking_date, court_id, start_time, end_time)
     WHERE status <> 'CANCELLED';
 
--- Index 2 (Partial Composite B-Tree): Tra cuu quy tac gia dang hieu luc theo san/ngay/gio
 CREATE INDEX idx_pricing_rules_lookup
     ON PricingRules (court_id, day_type, start_time, end_time)
     WHERE is_active = TRUE;
 
--- Index 3 (Composite B-Tree): Phuc vu bao cao doanh thu theo khoang thoi gian & trang thai
 CREATE INDEX idx_invoices_issued_status
     ON Invoices (issued_at, payment_status);
 
--- Index bo tro cho cac khoa ngoai hay JOIN (PostgreSQL khong tu danh index cho FK)
-CREATE INDEX idx_bookings_customer ON Bookings (customer_id);
-CREATE INDEX idx_booking_services_booking ON BookingServices (booking_id);
-CREATE INDEX idx_payments_invoice ON Payments (invoice_id);
+CREATE INDEX idx_bookings_customer_id ON Bookings (customer_id);
+CREATE INDEX idx_booking_services_booking_id ON BookingServices (booking_id);
+CREATE INDEX idx_payments_invoice_id ON Payments (invoice_id);
 
 -- ============================================================================
--- 3. RANG BUOC TOAN VEN MUC TRIGGER (KIEM SOAT THANH TOAN & DONG BO HOA DON)
+-- 3. TRIGGER TOAN VEN THANH TOAN & DONG BO TRANG THAI HOA DON
 -- ============================================================================
 
-CREATE OR REPLACE FUNCTION fn_validate_payment_and_sync_invoice()
-RETURNS TRIGGER AS $$
+CREATE OR REPLACE FUNCTION fn_payments_check_and_sync()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
 DECLARE
-    v_invoice_id   INT;
-    v_total_amount NUMERIC(12, 2);
-    v_paid_sum     NUMERIC(12, 2);
-    v_has_refund   BOOLEAN;
+    v_invoice_id INT;
+    v_total      NUMERIC(12, 2);
+    v_paid       NUMERIC(12, 2);
+    v_new_status VARCHAR(20);
 BEGIN
     v_invoice_id := COALESCE(NEW.invoice_id, OLD.invoice_id);
 
-    -- Khoa dong hoa don de tranh 2 giao dich thanh toan dong thoi vuot tong tien
-    SELECT total_amount INTO v_total_amount
+    SELECT total_amount INTO v_total
     FROM Invoices
     WHERE invoice_id = v_invoice_id
     FOR UPDATE;
 
-    SELECT
-        COALESCE(SUM(amount) FILTER (WHERE status = 'SUCCESS'), 0),
-        BOOL_OR(status = 'REFUNDED')
-    INTO v_paid_sum, v_has_refund
+    SELECT COALESCE(SUM(amount), 0) INTO v_paid
     FROM Payments
-    WHERE invoice_id = v_invoice_id;
+    WHERE invoice_id = v_invoice_id
+      AND status = 'SUCCESS';
 
-    IF v_paid_sum > v_total_amount THEN
+    IF v_paid > v_total THEN
         RAISE EXCEPTION 'Tong so tien thanh toan (%) vuot qua gia tri hoa don (%) cua invoice_id=%',
-            v_paid_sum, v_total_amount, v_invoice_id;
+            v_paid, v_total, v_invoice_id;
     END IF;
 
-    -- Tu dong dong bo trang thai thanh toan cua hoa don
-    IF v_paid_sum = 0 AND COALESCE(v_has_refund, FALSE) THEN
-        UPDATE Invoices SET payment_status = 'REFUNDED' WHERE invoice_id = v_invoice_id;
-    ELSIF v_paid_sum = 0 THEN
-        UPDATE Invoices SET payment_status = 'UNPAID' WHERE invoice_id = v_invoice_id;
-    ELSIF v_paid_sum < v_total_amount THEN
-        UPDATE Invoices SET payment_status = 'PARTIAL' WHERE invoice_id = v_invoice_id;
+    IF v_paid = 0 THEN
+        v_new_status := 'UNPAID';
+    ELSIF v_paid < v_total THEN
+        v_new_status := 'PARTIAL';
     ELSE
-        UPDATE Invoices SET payment_status = 'PAID' WHERE invoice_id = v_invoice_id;
+        v_new_status := 'PAID';
     END IF;
+
+    UPDATE Invoices
+    SET payment_status = v_new_status
+    WHERE invoice_id = v_invoice_id;
 
     RETURN COALESCE(NEW, OLD);
 END;
-$$ LANGUAGE plpgsql;
+$$;
 
 CREATE TRIGGER trg_payments_check_and_sync
 AFTER INSERT OR UPDATE OF amount, status OR DELETE ON Payments
 FOR EACH ROW
-EXECUTE FUNCTION fn_validate_payment_and_sync_invoice();
+EXECUTE FUNCTION fn_payments_check_and_sync();
 
 -- ============================================================================
 -- 4. GIAO DICH NGUYEN TU (ATOMIC TRANSACTION - CHONG PHANTOM READ & TRUNG LICH)
--- Kich ban: Dat san + Giu lich + Goi dich vu/Tru kho + Lap hoa don + Thu tien coc
 -- ============================================================================
 
 CREATE OR REPLACE PROCEDURE sp_create_booking_with_deposit(
-    p_customer_id    INT,
-    p_staff_id       INT,
-    p_court_id       INT,
-    p_booking_date   DATE,
-    p_start_time     TIME,
-    p_end_time       TIME,
-    p_court_fee      NUMERIC(12, 2),
-    p_product_id     INT,
-    p_quantity       INT,
-    p_deposit_amount NUMERIC(12, 2),
-    p_payment_method VARCHAR(20)
+    IN p_customer_id     INT,
+    IN p_staff_id        INT,
+    IN p_court_id        INT,
+    IN p_booking_date    DATE,
+    IN p_start_time      TIME,
+    IN p_end_time        TIME,
+    IN p_court_fee       NUMERIC(12, 2),
+    IN p_discount_amount NUMERIC(12, 2) DEFAULT 0,
+    IN p_product_id      INT            DEFAULT NULL,
+    IN p_quantity        INT            DEFAULT 0,
+    IN p_deposit_amount  NUMERIC(12, 2) DEFAULT 0,
+    IN p_payment_method  VARCHAR(20)    DEFAULT 'CASH'
 )
 LANGUAGE plpgsql
 AS $$
@@ -263,12 +255,15 @@ DECLARE
     v_service_amount NUMERIC(12, 2) := 0;
     v_total_amount   NUMERIC(12, 2) := 0;
 BEGIN
-    IF p_deposit_amount < 0 THEN
+    IF COALESCE(p_discount_amount, 0) < 0 THEN
+        RAISE EXCEPTION 'So tien chiet khau khong hop le (%)', p_discount_amount;
+    END IF;
+
+    IF COALESCE(p_deposit_amount, 0) < 0 THEN
         RAISE EXCEPTION 'So tien dat coc khong hop le (%)', p_deposit_amount;
     END IF;
 
-    -- BUOC 1: Khoa bi quan (Pessimistic Lock) tren dong san tuong ung o bang Courts
-    -- Giai quyet loi Phantom Read khi bang Bookings chua co dong nao o khung gio do
+    -- BUOC 1: Khoa bi quan tren dong san o bang Courts de chong Phantom Read
     SELECT status INTO v_court_status
     FROM Courts
     WHERE court_id = p_court_id
@@ -279,10 +274,10 @@ BEGIN
     END IF;
 
     IF v_court_status <> 'ACTIVE' THEN
-        RAISE EXCEPTION 'San % hien khong kha dung (trang thai: %)', p_court_id, v_court_status;
+        RAISE EXCEPTION 'San % dang bao tri, khong the dat (trang thai: %)', p_court_id, v_court_status;
     END IF;
 
-    -- BUOC 2: Kiem tra trung khung gio (ket hop lop bao ve thu 2 la ex_bookings_no_overlap)
+    -- BUOC 2: Kiem tra trung khung gio (ket hop rang buoc ex_bookings_no_overlap)
     IF EXISTS (
         SELECT 1
         FROM Bookings
@@ -308,7 +303,6 @@ BEGIN
     RETURNING booking_id INTO v_booking_id;
 
     -- BUOC 4: Xu ly dich vu di kem & tru ton kho (neu khach co goi dich vu)
-    -- Voi CONSUMABLE: tru kho ban dut; voi RENTAL: tru so luong kha dung va hoan lai khi tra do
     IF p_product_id IS NOT NULL AND p_quantity > 0 THEN
         SELECT unit_price, stock_quantity, is_active
         INTO v_unit_price, v_stock_qty, v_prod_active
@@ -317,7 +311,7 @@ BEGIN
         FOR UPDATE;
 
         IF NOT FOUND OR NOT v_prod_active THEN
-            RAISE EXCEPTION 'San pham/dich vu % khong ton tai hoac ngung kinh doanh', p_product_id;
+            RAISE EXCEPTION 'San pham/dich vu % khong ton tai hoac ngung ban', p_product_id;
         END IF;
 
         IF v_stock_qty < p_quantity THEN
@@ -329,14 +323,14 @@ BEGIN
         SET stock_quantity = stock_quantity - p_quantity
         WHERE product_id = p_product_id;
 
-        INSERT INTO BookingServices (booking_id, product_id, quantity, unit_price)
-        VALUES (v_booking_id, p_product_id, p_quantity, v_unit_price);
+        INSERT INTO BookingServices (booking_id, product_id, quantity, returned_quantity, unit_price)
+        VALUES (v_booking_id, p_product_id, p_quantity, 0, v_unit_price);
 
         v_service_amount := p_quantity * v_unit_price;
     END IF;
 
-    -- BUOC 5: Khoi tao hoa don tuong ung voi phien dat san
-    v_total_amount := p_court_fee + v_service_amount;
+    -- BUOC 5: Khoi tao hoa don (tach rieng discount_amount theo chuan SV5-unified)
+    v_total_amount := p_court_fee + v_service_amount - COALESCE(p_discount_amount, 0);
 
     INSERT INTO Invoices (
         booking_id, court_amount, service_amount,
@@ -344,54 +338,69 @@ BEGIN
     )
     VALUES (
         v_booking_id, p_court_fee, v_service_amount,
-        0, v_total_amount, 'UNPAID'
+        COALESCE(p_discount_amount, 0), v_total_amount, 'UNPAID'
     )
     RETURNING invoice_id INTO v_invoice_id;
 
-    -- BUOC 6: Ghi nhan thanh toan coc (Trigger tu kiem tra vuot tien & cap nhat payment_status)
-    IF p_deposit_amount > 0 THEN
+    -- BUOC 6: Ghi nhan thanh toan coc (Trigger tu dong kiem tra & cap nhat payment_status)
+    IF COALESCE(p_deposit_amount, 0) > 0 THEN
         INSERT INTO Payments (invoice_id, amount, payment_method, payment_type, status)
         VALUES (v_invoice_id, p_deposit_amount, p_payment_method, 'DEPOSIT', 'SUCCESS');
     END IF;
-
-    -- Moi ngoai le o bat ky buoc nao deu khien PostgreSQL tu dong ROLLBACK toan bo giao dich
 END;
 $$;
 
 -- ============================================================================
--- 5. DU LIEU MAU & KICH BAN KIEM THU NHANH
+-- 5. DU LIEU MAU DONG BO 100% VOI PROTOTYPE (sv5-unified/app/data/mockData.js)
 -- ============================================================================
 
-INSERT INTO Users (full_name, phone, email, password_hash, role, customer_tier) VALUES
-('Nguyen Minh Anh', '0901234567', 'minhanh@gmail.com', '$2b$12$hash_customer_1', 'CUSTOMER', 'VIP'),
-('Tran Van Hung',   '0912345678', 'hung.staff@sancl.vn', '$2b$12$hash_staff_1', 'STAFF', NULL),
-('Le Quoc Bao',     '0988888888', 'admin@sancl.vn', '$2b$12$hash_admin_1', 'ADMIN', NULL);
+INSERT INTO Users (user_id, full_name, phone, email, password_hash, role, customer_tier) VALUES
+(1, 'Lê Quốc Bảo (Quản trị)', '0900000001', 'admin@demo.vn', '$2b$12$demo123456', 'ADMIN', NULL),
+(2, 'Trần Văn Hùng (Nhân viên)', '0900000002', 'staff@demo.vn', '$2b$12$demo123456', 'STAFF', NULL),
+(3, 'Nguyễn Văn Khách', '0900000003', 'khach@demo.vn', '$2b$12$demo123456', 'CUSTOMER', 'STANDARD'),
+(4, 'Nguyễn Minh Anh', '0900000004', 'vip@demo.vn', '$2b$12$demo123456', 'CUSTOMER', 'VIP'),
+(5, 'Phạm Gia Huy', '0912345678', 'huy.pham@gmail.com', '$2b$12$demo123456', 'CUSTOMER', 'STANDARD'),
+(6, 'CLB Cầu Lông Bách Khoa', '0987654321', 'clb.bk@gmail.com', '$2b$12$demo123456', 'CUSTOMER', 'VIP');
 
-INSERT INTO Courts (court_code, court_name, court_type, status, description) VALUES
-('S01', 'San 01 - Tham PVC tieu chuan', 'STANDARD', 'ACTIVE', 'San trong nha, anh sang chong choi'),
-('S02', 'San 02 - Tham Yonex VIP',      'VIP',      'ACTIVE', 'Khoang trong bien rong, co quat lam mat');
+INSERT INTO Courts (court_id, court_code, court_name, court_type, status, description) VALUES
+(1, 'S01', 'Sân 01 - Thảm PVC', 'STANDARD', 'ACTIVE', 'Sân tiêu chuẩn trong nhà, ánh sáng chống chói'),
+(2, 'S02', 'Sân 02 - Thảm PVC', 'STANDARD', 'ACTIVE', 'Sân tiêu chuẩn trong nhà, gần khu vực quầy'),
+(3, 'S03', 'Sân 03 - Thảm PVC', 'STANDARD', 'ACTIVE', 'Sân tiêu chuẩn thi đấu, thoáng mát'),
+(4, 'S04', 'Sân 04 - Thảm PVC', 'STANDARD', 'ACTIVE', 'Sân tiêu chuẩn, phù hợp đánh đôi'),
+(5, 'S05', 'Sân 05 - Yonex VIP', 'VIP', 'ACTIVE', 'Sân thảm Yonex thi đấu, biên rộng, có quạt làm mát'),
+(6, 'S06', 'Sân 06 - Thảm PVC', 'STANDARD', 'MAINTENANCE', 'Đang bảo trì thay bóng đèn LED');
 
 INSERT INTO PricingRules (court_id, day_type, start_time, end_time, price_per_hour) VALUES
-(1, 'WEEKDAY', '05:00', '17:00', 80000),
-(1, 'WEEKDAY', '17:00', '22:00', 120000),
-(2, 'WEEKDAY', '17:00', '22:00', 150000);
+(1, 'WEEKDAY', '05:00', '17:00', 60000), (1, 'WEEKDAY', '17:00', '22:00', 100000), (1, 'WEEKEND', '05:00', '22:00', 120000),
+(2, 'WEEKDAY', '05:00', '17:00', 60000), (2, 'WEEKDAY', '17:00', '22:00', 100000), (2, 'WEEKEND', '05:00', '22:00', 120000),
+(3, 'WEEKDAY', '05:00', '17:00', 60000), (3, 'WEEKDAY', '17:00', '22:00', 100000), (3, 'WEEKEND', '05:00', '22:00', 120000),
+(4, 'WEEKDAY', '05:00', '17:00', 60000), (4, 'WEEKDAY', '17:00', '22:00', 100000), (4, 'WEEKEND', '05:00', '22:00', 120000),
+(5, 'WEEKDAY', '05:00', '17:00', 90000), (5, 'WEEKDAY', '17:00', '22:00', 150000), (5, 'WEEKEND', '05:00', '22:00', 160000),
+(6, 'WEEKDAY', '05:00', '17:00', 60000), (6, 'WEEKDAY', '17:00', '22:00', 100000), (6, 'WEEKEND', '05:00', '22:00', 120000);
 
-INSERT INTO Products (product_name, product_type, unit, unit_price, stock_quantity) VALUES
-('Ong cau Hai Yen S70', 'CONSUMABLE', 'Ong',  220000, 30),
-('Nuoc khoang Revive',  'CONSUMABLE', 'Chai',  15000, 50),
-('Vot cau long Yonex',  'RENTAL',     'Cay',   40000, 10);
+INSERT INTO Products (product_id, product_name, product_type, unit, unit_price, stock_quantity) VALUES
+(1, 'Nước khoáng Revive', 'CONSUMABLE', 'Chai', 15000, 48),
+(2, 'Nước suối Aquafina', 'CONSUMABLE', 'Chai', 10000, 99),
+(3, 'Ống cầu Hải Yến S70', 'CONSUMABLE', 'Ống', 220000, 4),
+(4, 'Thuê vợt Yonex', 'RENTAL', 'Cây', 30000, 10),
+(5, 'Thuê giày cầu lông', 'RENTAL', 'Đôi', 40000, 6);
 
--- Kiem thu 1 (Thanh cong): Dat San 01 tu 18:00-19:30, mua 1 ong cau, coc 100.000d
+SELECT setval(pg_get_serial_sequence('users', 'user_id'), 6);
+SELECT setval(pg_get_serial_sequence('courts', 'court_id'), 6);
+SELECT setval(pg_get_serial_sequence('products', 'product_id'), 5);
+
+-- ============================================================================
+-- 6. KIEM THU NHANH GIAO DICH NGUYEN TU (VIP -10% + TRU KHO + COC PARTIAL)
+-- ============================================================================
 BEGIN;
 SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 CALL sp_create_booking_with_deposit(
-    1, 2, 1, DATE '2026-12-20', TIME '18:00', TIME '19:30',
-    180000, 1, 1, 100000, 'BANK_TRANSFER'
+    4, 2, 1, DATE '2026-12-20', TIME '18:00', TIME '20:00',
+    240000, 24000, 3, 1, 100000, 'BANK_TRANSFER'
 );
 COMMIT;
 
--- Kiem tra ket qua sau Transaction:
--- Bookings co 1 don CONFIRMED, Products.stock_quantity con 29, Invoices.payment_status = 'PARTIAL'
+-- Ket qua ky vong: Booking CONFIRMED, Products #3 con 3, Invoices total=436000 (PARTIAL)
 SELECT booking_id, court_id, booking_date, start_time, end_time, court_fee, status FROM Bookings;
-SELECT product_name, stock_quantity FROM Products WHERE product_id = 1;
-SELECT invoice_id, court_amount, service_amount, total_amount, payment_status FROM Invoices;
+SELECT product_name, stock_quantity FROM Products WHERE product_id = 3;
+SELECT invoice_id, court_amount, service_amount, discount_amount, total_amount, payment_status FROM Invoices;

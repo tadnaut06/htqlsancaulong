@@ -3,28 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quản Lý Sân Cầu Lông — Sân &amp; Bảng Giá</title>
+  <title>Quản Lý Sân Cầu Lông — Sân &amp; Bảng Giá (SV2 Đồng bộ)</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Thanh điều hướng trái đồng bộ 6 màn hình của cả nhóm -->
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-logo">CL</div>
         <div>
           <div class="brand-title">Cầu Lông Pro</div>
-          <div class="brand-sub">Quản lý sân cầu lông</div>
+          <div class="brand-sub">Quản lý đặt sân &amp; dịch vụ</div>
         </div>
       </div>
 
       <nav class="nav-menu">
         <div class="nav-group-label">TỔNG QUAN</div>
-        <button class="nav-item disabled" type="button" title="Màn hình Tổng quan">
-          <span class="nav-dot"></span> Tổng quan
+        <button class="nav-item disabled" type="button" title="Phân hệ SV1 (đã tích hợp tại sv5-unified/app/)">
+          <span class="nav-dot"></span> Tổng quan &amp; Tra cứu
         </button>
 
-        <div class="nav-group-label">SÂN &amp; BẢNG GIÁ</div>
+        <div class="nav-group-label">SÂN &amp; BẢNG GIÁ (SV2)</div>
         <button class="nav-item active" type="button" data-view="courts">
           <span class="nav-dot"></span> Quản lý sân &amp; lịch sân
         </button>
@@ -33,18 +32,19 @@
         </button>
 
         <div class="nav-group-label">VẬN HÀNH &amp; BÁO CÁO</div>
-        <button class="nav-item disabled" type="button" title="Màn hình Đặt sân &amp; Nhận sân">
-          <span class="nav-dot"></span> Đặt sân &amp; nhận sân
+        <button class="nav-item disabled" type="button" title="Phân hệ SV3 (đã tích hợp tại sv5-unified/app/)">
+          <span class="nav-dot"></span> Đặt sân &amp; Phiên chơi
         </button>
-        <button class="nav-item disabled" type="button" title="Màn hình Dịch vụ &amp; Thanh toán">
-          <span class="nav-dot"></span> Dịch vụ &amp; thanh toán
+        <button class="nav-item disabled" type="button" title="Phân hệ SV4 (đã tích hợp tại sv5-unified/app/)">
+          <span class="nav-dot"></span> Dịch vụ &amp; Thanh toán
         </button>
-        <button class="nav-item disabled" type="button" title="Màn hình Báo cáo doanh thu">
+        <button class="nav-item disabled" type="button" title="Phân hệ SV5 (đã tích hợp tại sv5-unified/app/)">
           <span class="nav-dot"></span> Báo cáo doanh thu
         </button>
       </nav>
 
       <div class="sidebar-footer">
+        <button type="button" id="btnResetDemo" class="btn btn-secondary" style="width:100%;">Khôi phục dữ liệu mẫu</button>
         <div class="theme-switcher">
           <span class="theme-label">Màu giao diện:</span>
           <div class="theme-btns">
@@ -62,22 +62,19 @@
       </div>
     </aside>
 
-    <!-- Nội dung chính -->
     <main class="main-content">
       <!-- ==================== MÀN HÌNH 1: QUẢN LÝ SÂN & LỊCH SÂN ==================== -->
       <section id="view-courts" class="view active">
         <header class="page-header">
           <div>
             <h1>Quản lý sân &amp; lịch sân theo ngày</h1>
-            <p class="subtitle">Quản lý danh mục sân cầu lông, trạng thái vận hành và theo dõi lịch trống theo từng khung giờ.</p>
+            <p class="subtitle">Đồng bộ dữ liệu 6 sân (S01–S06) và hợp đồng 8 bảng PostgreSQL với toàn nhóm.</p>
           </div>
           <button id="btnAddCourt" class="btn btn-primary" type="button">+ Thêm sân mới</button>
         </header>
 
-        <!-- 4 thẻ thống kê nhanh -->
         <div class="kpi-grid" id="courtKpis"></div>
 
-        <!-- Bảng danh mục sân -->
         <div class="card">
           <div class="card-header">
             <h2>Danh mục sân cầu lông</h2>
@@ -92,7 +89,6 @@
                 <option value="ALL">Tất cả trạng thái</option>
                 <option value="ACTIVE">Đang hoạt động</option>
                 <option value="MAINTENANCE">Đang bảo trì</option>
-                <option value="INACTIVE">Ngừng hoạt động</option>
               </select>
             </div>
           </div>
@@ -114,20 +110,18 @@
           </div>
         </div>
 
-        <!-- Lưới lịch sân trực quan -->
         <div class="card">
           <div class="card-header">
             <div>
               <h2>Lưới lịch sân trong ngày (05:00 – 22:00)</h2>
-              <p class="hint">Chọn ô <b>Trống</b> để tra nhanh đơn giá hiện hành; chọn ô <b>Đã đặt</b> để xem chi tiết phiên đặt sân.</p>
+              <p class="hint">Chọn ô <b>Trống</b> để tra nhanh đơn giá hiện hành; chọn ô <b>Đã đặt</b> để xem chi tiết phiên (kèm ưu đãi VIP -10% nếu có).</p>
             </div>
             <div class="filters">
               <label class="inline-label" for="scheduleDate">Ngày xem lịch:</label>
-              <input id="scheduleDate" type="date" value="2026-12-20" />
+              <input id="scheduleDate" type="date" value="2026-12-17" />
               <select id="scheduleDayType">
-                <option value="WEEKDAY">Ngày thường (Thứ 2 – Thứ 6)</option>
-                <option value="WEEKEND" selected>Cuối tuần (Thứ 7 – Chủ nhật)</option>
-                <option value="HOLIDAY">Ngày lễ</option>
+                <option value="WEEKDAY" selected>Ngày thường (Thứ 2 – Thứ 6)</option>
+                <option value="WEEKEND">Cuối tuần (Thứ 7 – Chủ nhật)</option>
               </select>
             </div>
           </div>
@@ -136,7 +130,7 @@
             <span><i class="dot dot-free"></i> Trống (có thể đặt)</span>
             <span><i class="dot dot-booked"></i> Đã xác nhận / Đang chơi</span>
             <span><i class="dot dot-pending"></i> Chờ xác nhận</span>
-            <span><i class="dot dot-maint"></i> Khóa bảo trì / Ngừng hoạt động</span>
+            <span><i class="dot dot-maint"></i> Khóa bảo trì</span>
           </div>
 
           <div class="schedule-wrap">
@@ -151,7 +145,7 @@
         <header class="page-header">
           <div>
             <h1>Quản lý bảng giá sân</h1>
-            <p class="subtitle">Thiết lập đơn giá thuê sân theo từng sân, loại ngày và khung giờ. Hệ thống tự động kiểm tra chống chồng lấn khung giờ.</p>
+            <p class="subtitle">Thiết lập đơn giá thuê sân theo sân, loại ngày (Ngày thường / Cuối tuần) và khung giờ. Tự động chặn chồng lấn khoảng [start_time, end_time).</p>
           </div>
           <button id="btnAddRule" class="btn btn-primary" type="button">+ Thêm quy tắc giá</button>
         </header>
@@ -167,7 +161,6 @@
                 <option value="ALL">Tất cả loại ngày</option>
                 <option value="WEEKDAY">Ngày thường (Thứ 2 – Thứ 6)</option>
                 <option value="WEEKEND">Cuối tuần (Thứ 7 – Chủ nhật)</option>
-                <option value="HOLIDAY">Ngày lễ</option>
               </select>
               <select id="filterRuleActive">
                 <option value="ALL">Tất cả trạng thái</option>
@@ -211,7 +204,7 @@
         <div class="form-row">
           <div class="form-group">
             <label for="courtCode">Mã sân *</label>
-            <input id="courtCode" type="text" placeholder="Ví dụ: S05" required />
+            <input id="courtCode" type="text" placeholder="Ví dụ: S07" required />
           </div>
           <div class="form-group">
             <label for="courtType">Loại sân *</label>
@@ -223,19 +216,24 @@
         </div>
         <div class="form-group">
           <label for="courtName">Tên sân *</label>
-          <input id="courtName" type="text" placeholder="Ví dụ: Sân 05 - Thảm PVC tiêu chuẩn" required />
+          <input id="courtName" type="text" placeholder="Ví dụ: Sân 07 - Thảm PVC" required />
         </div>
         <div class="form-group">
           <label for="courtStatus">Trạng thái vận hành *</label>
           <select id="courtStatus" required>
             <option value="ACTIVE">Đang hoạt động</option>
             <option value="MAINTENANCE">Đang bảo trì</option>
-            <option value="INACTIVE">Ngừng hoạt động</option>
           </select>
         </div>
         <div class="form-group">
           <label for="courtDesc">Mô tả kỹ thuật</label>
           <textarea id="courtDesc" rows="2" placeholder="Mặt thảm, hệ thống đèn chiếu sáng, quạt làm mát..."></textarea>
+        </div>
+        <div class="form-group" id="autoPricingWrap">
+          <label class="checkbox-label">
+            <input id="autoCreatePricing" type="checkbox" checked />
+            Tự động khởi tạo 3 quy tắc giá mặc định cho sân mới
+          </label>
         </div>
         <div id="courtError" class="alert-error hidden"></div>
         <div class="modal-actions">
@@ -266,7 +264,6 @@
             <select id="ruleDayType" required>
               <option value="WEEKDAY">Ngày thường (Thứ 2 – Thứ 6)</option>
               <option value="WEEKEND">Cuối tuần (Thứ 7 – Chủ nhật)</option>
-              <option value="HOLIDAY">Ngày lễ</option>
             </select>
           </div>
         </div>
@@ -283,7 +280,7 @@
         <div class="form-row">
           <div class="form-group">
             <label for="rulePrice">Đơn giá / giờ (VNĐ) *</label>
-            <input id="rulePrice" type="number" min="0" step="5000" placeholder="Ví dụ: 120000" required />
+            <input id="rulePrice" type="number" min="0" step="5000" placeholder="Ví dụ: 100000" required />
           </div>
           <div class="form-group checkbox-wrap">
             <label class="checkbox-label">
