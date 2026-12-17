@@ -1,0 +1,395 @@
+@startuml SV4_UseCase
+left to right direction
+actor "Khách hàng" as KH
+actor "Nhân viên quản lý" as NV
+actor "Quản trị viên" as QT
+rectangle "Hệ thống quản lý sân cầu lông" {
+  usecase "Gọi dịch vụ\n(nước, cầu, vợt)" as DV
+  usecase "Kiểm tra tồn kho" as TK
+  usecase "Trả vợt thuê" as TV
+  usecase "Thanh toán hóa đơn" as TT
+  usecase "Quản lý sản phẩm và kho" as SP
+}
+KH -- DV
+DV ..> TK : <<include>>
+DV -- NV
+TV -- NV
+TT -- NV
+SP -- QT
+NV <|-- QT
+@enduml
+
+@startuml SV4_Activity_GoiDichVu
+|Khách hàng|
+start
+:Yêu cầu dịch vụ;
+|Nhân viên quản lý|
+:Chọn lượt đặt sân đang chơi;
+|Hệ thống|
+if (Sân đang chơi?) then (Có)
+  repeat
+    |Nhân viên quản lý|
+    repeat
+      :Chọn sản phẩm, nhập số lượng;
+      |Hệ thống|
+      :Kiểm tra số lượng và tồn kho;
+    repeat while (Hợp lệ và đủ kho?) is (Không) not (Có)
+    |Nhân viên quản lý|
+    :Xác nhận;
+    |Hệ thống|
+    :Lưu dòng dịch vụ và trừ kho\n(một giao dịch);
+  repeat while (Gọi thêm?) is (Có) not (Không)
+  :Hiển thị đơn dịch vụ;
+else (Không)
+  :Thông báo không thể gọi dịch vụ;
+endif
+stop
+@enduml
+
+@startuml SV4_Activity_ThanhToan
+|Khách hàng|
+start
+:Yêu cầu thanh toán;
+|Nhân viên quản lý|
+:Chọn lượt đặt sân;
+if (Còn đồ thuê chưa trả?) then (Có)
+  :Thực hiện Trả vợt thuê;
+  |Hệ thống|
+  :Cộng lại tồn kho;
+  if (Đã trả đủ?) then (Không)
+    :Tạm dừng thanh toán;
+    stop
+  else (Có)
+  endif
+else (Không)
+endif
+|Hệ thống|
+:Tính tiền sân và dịch vụ;
+:Tạo hóa đơn Chưa thanh toán;
+repeat
+  |Khách hàng|
+  :Chọn phương thức, trả tiền;
+  |Nhân viên quản lý|
+  :Kiểm tra và nhập số tiền nhận;
+  |Hệ thống|
+  if (Số tiền > 0?) then (Có)
+    :Ghi khoản thu, cập nhật hóa đơn;
+  else (Không)
+    :Giữ nguyên hóa đơn;
+  endif
+repeat while (Đã trả đủ?) is (Không) not (Có)
+:Hóa đơn Đã thanh toán, lượt đặt sân Đã hoàn thành;
+:Hiển thị biên lai, tiền thừa;
+stop
+@enduml
+
+@startuml SV4_Sequence_ThanhToan
+autonumber
+actor "Nhân viên quản lý" as NV
+boundary CheckoutScreen as UI
+control BillingController as C
+entity Booking as B
+entity BookingService as S
+entity PricingRule as R
+entity Invoice as I
+entity Payment as P
+NV -> UI : chọn lượt đặt sân
+UI -> C : openCheckout(bookingId)
+C -> B : getDetails()
+B --> C : booking
+C -> S : findByBooking(bookingId)
+S --> C : danh sách dịch vụ
+alt còn vợt chưa trả (UC Trả vợt thuê)
+  C --> UI : cảnh báo
+  UI --> NV : yêu cầu ghi nhận trả
+  NV -> UI : xác nhận đã nhận lại
+  UI -> C : returnItems(bookingId)
+  C -> S : markReturned(quantity)
+end
+C -> R : calculateCourtFee(courtId, start, end)
+R --> C : tiền sân
+C -> I : create(bookingId, courtAmount, serviceAmount)
+I --> C : hóa đơn UNPAID
+C --> UI : chi tiết hóa đơn
+UI --> NV : hiển thị tổng tiền
+loop đến khi trả đủ
+  NV -> UI : nhập số tiền, phương thức
+  UI -> C : pay(invoiceId, amount, method)
+  alt số tiền hợp lệ
+    C -> P : create(invoiceId, amount, method)
+    C -> I : applyPayment(amount)
+    I --> C : trạng thái, số còn thiếu
+    opt hóa đơn PAID
+      C -> B : complete()
+    end
+    C --> UI : kết quả, tiền thừa
+  else số tiền <= 0
+    C --> UI : báo lỗi
+  end
+  UI --> NV : hiển thị kết quả
+end
+@enduml
+
+@startuml SV4_ClassDiagram_ThietKe
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+interface ICourtService {
+  +listCourts(filter)
+  +saveCourt(data)
+  +toggleMaintenance(courtId)
+  +savePricingRule(data)
+}
+interface IBookingService {
+  +checkAvailability(courtId, date, start, end, excludeId)
+  +quotePrice(data)
+  +createBooking(data)
+  +confirm(bookingId, staffId)
+  +checkIn(bookingId)
+  +complete(bookingId)
+  +reschedule(bookingId, data)
+  +cancel(bookingId)
+}
+interface IInventoryService {
+  +addService(bookingId, productId, qty)
+  +returnRental(lineId, qty)
+  +getServiceLines(bookingId)
+  +getUnreturnedRentals(bookingId)
+  +reserveStock(productId, qty)
+  +releaseStock(productId, qty)
+}
+interface IBillingService {
+  +createInvoice(bookingId)
+  +recordPayment(invoiceId, data)
+  +getRevenueReport(fromDate, toDate)
+}
+class StandardPricing {
+  +calculate(booking, rules)
+  +discountFor(grossFee)
+}
+class VipPricing {
+  +calculate(booking, rules)
+  +discountFor(grossFee)
+}
+class EventBus { +subscribe(event, handler) +publish(event, data) }
+class User {
+  -user_id: int
+  -full_name: String
+  -phone: String
+  -role: Role
+  -customer_tier: Tier
+  +updateProfile(fullName, phone)
+  +isStaff(): boolean
+}
+class Court {
+  -court_id: int
+  -court_code: String
+  -court_type: CourtType
+  -status: CourtStatus
+  +isAvailable(date, start, end): boolean
+  +toggleMaintenance(): void
+}
+class PricingRule {
+  -rule_id: int
+  -day_type: DayType
+  -start_time: Time
+  -end_time: Time
+  -price_per_hour: Money
+  +appliesTo(dayType, time): boolean
+  +calculateFee(start, end): Money
+}
+class Booking {
+  -booking_id: int
+  -booking_date: Date
+  -start_time: Time
+  -end_time: Time
+  -court_fee: Money
+  -status: BookingStatus
+  +checkIn()
+  +complete()
+  +reschedule(data)
+  +cancel(reason)
+}
+class Product {
+  -product_id: int
+  -product_name: String
+  -product_type: ProductType
+  -unit_price: Money
+  -stock_quantity: int
+  +hasStock(qty): boolean
+}
+class BookingServiceLine {
+  -booking_service_id: int
+  -quantity: int
+  -returned_quantity: int
+  -unit_price: Money
+  +changeQuantity(qty)
+  +markReturned(qty)
+  +getSubtotal(): Money
+}
+class Invoice {
+  -invoice_id: int
+  -court_amount: Money
+  -service_amount: Money
+  -discount_amount: Money
+  -total_amount: Money
+  -payment_status: PaymentStatus
+  +getAmountDue(): Money
+  +applyPayment(amount)
+}
+class Payment {
+  -payment_id: int
+  -amount: Money
+  -payment_method: Method
+  -payment_type: PayType
+  -status: PayStatus
+  +validate(): boolean
+}
+StandardPricing <|-- VipPricing
+IBookingService ..> StandardPricing : uses via DI
+IBookingService ..> EventBus : publishes
+IInventoryService ..> IBookingService : checks booking
+IBillingService ..> IBookingService : gets booking
+IBillingService ..> IInventoryService : gets services
+User "1" -- "0..*" Booking : places
+Court "1" *-- "1..*" PricingRule : pricedBy
+Court "1" -- "0..*" Booking : bookedIn
+Booking "1" *-- "0..*" BookingServiceLine : contains
+Product "1" -- "0..*" BookingServiceLine : orderedAs
+Inventory "1" o-- "0..*" Product : catalog
+Booking "1" -- "0..1" Invoice : billedBy
+Invoice "1" *-- "0..*" Payment : paidBy
+@enduml
+
+@startuml SV4_Sequence_DatSan
+  autonumber
+  actor KH as "Khách hàng / Nhân viên"
+  boundary UI as "bookingView"
+  control BS as "BookingService"
+  participant PS as "PricingStrategy"
+  database RP as "Repositories"
+  participant EB as "EventBus"
+  KH -> UI : Chọn sân, ngày, giờ bắt đầu/kết thúc
+  UI -> BS : checkAvailability(courtId, date, start, end)
+  BS -> RP : get court + bookings
+  alt Sân bảo trì hoặc trùng khung giờ
+    BS --> UI : false
+    UI --> KH : Cảnh báo trùng lịch / bảo trì
+  else Sân trống hợp lệ
+    BS --> UI : true
+    UI -> BS : quotePrice(data)
+    BS -> PS : calculate(slot, rules)
+    PS --> BS : grossFee, discountAmount, netFee
+    BS --> UI : Báo giá
+    KH -> UI : Xác nhận đặt sân
+    UI -> BS : createBooking(data)
+    BS -> RP : add(PENDING hoặc CONFIRMED)
+    BS -> EB : publish(statusChanged)
+    BS --> UI : Booking mới
+    UI --> KH : Đặt sân thành công
+  end
+@enduml
+
+@startuml SV4_Sequence_CheckIn
+  autonumber
+  actor NV as "Nhân viên"
+  boundary UI as "bookingView"
+  control BK as "BookingService"
+  database RP as "Repositories"
+  NV -> UI : Tìm lượt đặt sân
+  UI -> BK : getBooking(bookingId)
+  BK -> RP : bookingRepo.getById()
+  RP --> BK : booking
+  alt Booking ở trạng thái CONFIRMED
+    UI -> BK : checkIn(bookingId)
+    BK -> RP : update(CHECKED_IN)
+    BK --> UI : Thành công
+  else Trạng thái không hợp lệ
+    BK --> UI : Lỗi trạng thái
+  end
+  UI --> NV : Hiển thị kết quả
+@enduml
+
+@startuml SV4_Sequence_Reschedule
+  autonumber
+  actor NV as "Nhân viên / Khách hàng"
+  boundary UI as "bookingView"
+  control BK as "BookingService"
+  participant PS as "PricingStrategy"
+  database RP as "Repositories"
+  NV -> UI : Chọn lịch mới
+  UI -> BK : reschedule(bookingId, data)
+  BK -> RP : Kiểm tra booking, sân và lịch hiện tại
+  alt Không phải PENDING/CONFIRMED hoặc sân bảo trì/trùng giờ
+    BK --> UI : Từ chối, giữ lịch cũ
+  else Khung giờ hợp lệ
+    BK -> PS : calculate(newSlot, rules)
+    PS --> BK : Giá mới
+    BK -> RP : update lịch + court_fee
+    BK --> UI : Đổi lịch thành công
+  end
+  UI --> NV : Hiển thị kết quả
+@enduml
+
+@startuml SV4_Sequence_Cancel
+  autonumber
+  actor NV as "Nhân viên / Khách hàng"
+  boundary UI as "bookingView"
+  control BK as "BookingService"
+  participant EB as "EventBus"
+  control INV as "InventoryService"
+  database RP as "Repositories"
+  NV -> UI : Chọn hủy và nhập lý do
+  UI -> BK : cancel(bookingId, reason)
+  BK -> RP : Kiểm tra booking/status
+  alt Được phép hủy
+    BK -> RP : update(CANCELLED, note)
+    BK -> EB : publish(statusChanged)
+    EB -> INV : onStatusChanged(booking, CANCELLED)
+    INV -> RP : Hoàn kho đồ thuê chưa trả
+    BK --> UI : Hủy thành công
+  else Không hợp lệ
+    BK --> UI : Báo không thể hủy
+  end
+  UI --> NV : Hiển thị kết quả
+@enduml
+
+@startuml SV4_Sequence_GoiDichVu
+  autonumber
+  actor NV as "Nhân viên"
+  boundary UI as "serviceBillingView"
+  control INV as "InventoryService"
+  control BK as "BookingService"
+  database RP as "Repositories"
+  NV -> UI : Chọn phiên, sản phẩm, số lượng
+  UI -> BK : getBooking(bookingId)
+  BK --> UI : Trạng thái phiên
+  UI -> INV : addService(bookingId, productId, qty)
+  INV -> RP : Kiểm tra trạng thái, sản phẩm, tồn kho
+  alt Không hợp lệ / thiếu hàng
+    INV --> UI : Báo lỗi, không đổi dữ liệu
+  else Hợp lệ
+    INV -> RP : Transaction: trừ kho + tạo dòng dịch vụ
+    RP --> INV : Dòng dịch vụ mới
+    INV --> UI : Đơn dịch vụ đã cập nhật
+  end
+  UI --> NV : Hiển thị kết quả
+@enduml
+
+@startuml SV4_Sequence_TraVet
+  autonumber
+  actor NV as "Nhân viên"
+  boundary UI as "serviceBillingView"
+  control INV as "InventoryService"
+  database RP as "Repositories"
+  NV -> UI : Chọn dòng thuê và số lượng nhận lại
+  UI -> INV : returnRental(lineId, qty)
+  INV -> RP : Lấy BookingServiceLine + Product
+  alt Không phải RENTAL / vượt số chưa trả / booking đã hủy
+    INV --> UI : Báo lỗi, không hoàn kho
+  else Hợp lệ
+    INV -> RP : Transaction: tăng returned_quantity + cộng kho
+    RP --> INV : Đã cập nhật
+    INV --> UI : Trả đồ thành công
+  end
+  UI --> NV : Hiển thị số đã trả và tồn kho
+@enduml
