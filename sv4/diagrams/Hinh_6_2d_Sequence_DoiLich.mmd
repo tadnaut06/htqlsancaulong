@@ -1,0 +1,22 @@
+sequenceDiagram
+  autonumber
+  actor NV as Nhân viên / Khách hàng
+  participant UI as bookingView «boundary»
+  participant BK as BookingService «control»
+  participant RP as Repositories «subsystem»
+  participant PS as PricingStrategy «domain»
+  NV->>UI: Chọn lượt đặt và lịch mới
+  UI->>BK: reschedule(bookingId, data)
+  BK->>RP: Kiểm tra lịch mới, loại trừ chính phiên đang đổi
+  RP-->>BK: Dữ liệu hiện tại
+  alt Sai quyền, ngoài PENDING/CONFIRMED hoặc sân bảo trì/trùng giờ
+    BK-->>UI: Từ chối đổi lịch + lý do
+    UI-->>NV: Hiển thị lỗi, giữ lịch cũ
+  else Khung giờ hợp lệ
+    BK->>PS: calculate(new slot, pricing rules)
+    PS-->>BK: Giá sân mới
+    BK->>RP: update lịch và court_fee
+    RP-->>BK: Booking đã cập nhật
+    BK-->>UI: Đổi lịch thành công
+    UI-->>NV: Hiển thị lịch mới và giá mới
+  end

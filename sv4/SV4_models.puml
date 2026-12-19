@@ -1,0 +1,392 @@
+@startuml Hinh_6_2a_Sequence_DatSan
+skinparam dpi 145
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #DBF1EA
+hide footbox
+skinparam maxMessageSize 285
+skinparam ParticipantPadding 8
+  autonumber
+  actor "Khách hàng / Nhân viên" as KH
+  participant "bookingView «boundary»" as UI
+  participant "BookingService «control»" as BS
+  participant "PricingStrategy «domain»" as ST
+  participant "Repositories «subsystem»" as RP
+  participant "EventBus «domain»" as EB
+
+  KH->UI: Chọn sân, ngày, giờ bắt đầu và kết thúc
+  UI->BS: checkAvailability(courtId, date, start, end)
+  BS->RP: courtRepo.getById(courtId) & bookingRepo.getAll()
+  alt Sân bảo trì hoặc trùng khung giờ
+    BS-->UI: false
+    UI-->KH: Hiển thị cảnh báo "Trùng lịch / Bảo trì"
+  else Sân trống hợp lệ
+    BS-->UI: true
+    UI->BS: quotePrice(customerId, courtId, date, start, end)
+    BS->ST: selectPricingStrategy(customer).calculate(slot, rules)
+    ST-->BS: { grossFee, discountAmount, netFee }
+    BS-->UI: Hiển thị giá gốc, chiết khấu VIP và dự kiến
+    KH->UI: Xác nhận tạo đơn đặt sân
+    UI->BS: createBooking({customerId, courtId, date, start, end, staffId})
+    BS->RP: Kiểm tra lại và lưu phiên trong giao dịch
+    alt Khung giờ vừa bị chiếm
+      RP-->BS: Từ chối lưu
+      BS-->UI: Yêu cầu chọn lịch khác
+      UI-->KH: Hiển thị lịch mới
+    else Lưu thành công
+      RP-->BS: PENDING nếu tự đặt, CONFIRMED nếu đặt hộ
+    BS->EB: publish("statusChanged", {booking, from: null, to})
+    BS-->UI: Trả về booking mới
+    UI-->KH: Thông báo đặt sân thành công
+    end
+  end
+@enduml
+
+@startuml Hinh_6_2b_Sequence_ThanhToan
+skinparam dpi 145
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #DBF1EA
+hide footbox
+skinparam maxMessageSize 285
+skinparam ParticipantPadding 8
+  autonumber
+  actor "Nhân viên quản lý" as NV
+  participant "serviceBillingView «boundary»" as UI
+  participant "BillingService «control»" as BL
+  participant "InventoryService «control»" as INV
+  participant "BookingService «control»" as BK
+  participant "Repositories «subsystem»" as RP
+
+  NV->UI: Chọn phiên đang chơi / cần thanh toán
+  UI->BL: createInvoice(bookingId)
+  BL->BK: getBooking(bookingId) & discountForBooking(booking)
+  BL->INV: getServiceLines(bookingId)
+  BL->RP: invoiceRepo.add/update(court, service, discount, total)
+  BL-->UI: Trả về hóa đơn chi tiết
+  UI-->NV: Hiển thị tổng tiền, chiết khấu VIP, đã cọc, còn lại
+
+  loop Đến khi thanh toán đủ hoặc dừng thu cọc
+    NV->UI: Nhập số tiền, chọn phương thức và loại (DEPOSIT/FINAL)
+    UI->BL: recordPayment(invoiceId, {amount, method, type})
+    BL->INV: getUnreturnedRentals(bookingId)
+    INV-->BL: Danh sách đồ thuê chưa trả
+    alt Số tiền sai hoặc vượt số còn thu
+      BL-->UI: Từ chối ghi khoản thu
+    else Còn đồ thuê và (FINAL hoặc thu đủ)
+      BL-->UI: Yêu cầu trả đủ đồ thuê
+      NV->UI: Bấm "Nhận lại" ghi nhận trả vợt
+      UI->INV: returnRental(bookingServiceId, 1)
+    else Hợp lệ
+      BL->RP: Ghi Payment SUCCESS, cập nhật PARTIAL hoặc PAID
+      opt Hóa đơn đạt PAID và booking đang CHECKED_IN
+        BL->BK: complete(bookingId)
+      end
+      BL-->UI: Trả về giao dịch thành công
+    end
+  end
+@enduml
+
+@startuml Hinh_6_2c_Sequence_CheckIn
+skinparam dpi 145
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #DBF1EA
+hide footbox
+skinparam maxMessageSize 285
+skinparam ParticipantPadding 8
+  autonumber
+  actor "Nhân viên" as NV
+  participant "bookingView «boundary»" as UI
+  participant "BookingService «control»" as BK
+  participant "Repositories «subsystem»" as RP
+  participant "EventBus «domain»" as EB
+  NV->UI: Tìm và mở chi tiết phiên
+  UI->BK: getBooking(bookingId)
+  BK->RP: bookingRepo.getById(bookingId)
+  RP-->BK: booking
+  alt Trạng thái CONFIRMED và đúng phiên
+    UI->BK: checkIn(bookingId)
+    BK->RP: update(status = CHECKED_IN)
+    BK->EB: publish(statusChanged)
+    BK-->UI: Check-in thành công
+    UI-->NV: Hiển thị phiên đang chơi
+  else Không hợp lệ / đã hủy / đã check-in
+    BK-->UI: Trả lỗi trạng thái
+    UI-->NV: Thông báo không thể check-in
+  end
+@enduml
+
+@startuml Hinh_6_2d_Sequence_DoiLich
+skinparam dpi 145
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #DBF1EA
+hide footbox
+skinparam maxMessageSize 285
+skinparam ParticipantPadding 8
+  autonumber
+  actor "Nhân viên / Khách hàng" as NV
+  participant "bookingView «boundary»" as UI
+  participant "BookingService «control»" as BK
+  participant "Repositories «subsystem»" as RP
+  participant "PricingStrategy «domain»" as PS
+  NV->UI: Chọn lượt đặt và lịch mới
+  UI->BK: reschedule(bookingId, data)
+  BK->RP: Kiểm tra lịch mới, loại trừ chính phiên đang đổi
+  RP-->BK: Dữ liệu hiện tại
+  alt Sai quyền, ngoài PENDING/CONFIRMED hoặc sân bảo trì/trùng giờ
+    BK-->UI: Từ chối đổi lịch + lý do
+    UI-->NV: Hiển thị lỗi, giữ lịch cũ
+  else Khung giờ hợp lệ
+    BK->PS: calculate(new slot, pricing rules)
+    PS-->BK: Giá sân mới
+    BK->RP: update lịch và court_fee
+    RP-->BK: Booking đã cập nhật
+    BK-->UI: Đổi lịch thành công
+    UI-->NV: Hiển thị lịch mới và giá mới
+  end
+@enduml
+
+@startuml Hinh_6_2e_Sequence_HuyLich
+skinparam dpi 145
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #DBF1EA
+hide footbox
+skinparam maxMessageSize 285
+skinparam ParticipantPadding 8
+  autonumber
+  actor "Nhân viên / Khách hàng" as NV
+  participant "bookingView «boundary»" as UI
+  participant "BookingService «control»" as BK
+  participant "EventBus «domain»" as EB
+  participant "InventoryService «control»" as INV
+  participant "Repositories «subsystem»" as RP
+  NV->UI: Xác nhận hủy, kèm lý do nếu có
+  UI->BK: cancel(bookingId, reason)
+  BK->RP: kiểm tra booking và trạng thái
+  alt Không có quyền hoặc phiên ngoài PENDING và CONFIRMED
+    BK-->UI: Báo không thể hủy
+  else Được phép hủy
+    BK->RP: update(status = CANCELLED, note)
+    BK->EB: publish(statusChanged)
+    EB->INV: onStatusChanged(booking, from, CANCELLED)
+    INV->RP: Hoàn kho một lần cho từng dòng: quantity − returned_quantity
+    INV-->EB: Hoàn kho thành công
+    BK-->UI: Hủy lịch thành công
+  end
+  UI-->NV: Hiển thị kết quả
+@enduml
+
+@startuml Hinh_6_2f_Sequence_GoiDichVu
+skinparam dpi 145
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #DBF1EA
+hide footbox
+skinparam maxMessageSize 285
+skinparam ParticipantPadding 8
+  autonumber
+  actor "Nhân viên" as NV
+  participant "serviceBillingView «boundary»" as UI
+  participant "InventoryService «control»" as INV
+  participant "BookingService «control»" as BK
+  participant "Repositories «subsystem»" as RP
+  NV->UI: Chọn phiên và sản phẩm, nhập số lượng
+  UI->BK: getBooking(bookingId)
+  BK-->UI: Trạng thái phiên
+  UI->INV: addService(bookingId, productId, qty)
+  INV->RP: kiểm tra product, stock và booking
+  alt Phiên không CONFIRMED/CHECKED_IN hoặc thiếu hàng/số lượng sai
+    RP-->INV: Không hợp lệ
+    INV-->UI: Báo lỗi, không thay đổi dữ liệu
+  else Hợp lệ
+    INV->RP: Trừ tồn và ghi BookingServiceLine trong một giao dịch
+    alt Lỗi ghi hoặc thiếu tồn khi lưu
+      RP-->INV: Hoàn tác cả hai thay đổi
+      INV-->UI: Báo lỗi và giữ đơn cũ
+    else Ghi thành công
+      RP-->INV: Dòng dịch vụ mới
+      INV-->UI: Cập nhật đơn và tồn kho
+    end
+  end
+  UI-->NV: Hiển thị đơn dịch vụ
+@enduml
+
+@startuml Hinh_6_2g_Sequence_TraVot
+skinparam dpi 145
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #DBF1EA
+hide footbox
+skinparam maxMessageSize 285
+skinparam ParticipantPadding 8
+  autonumber
+  actor "Nhân viên" as NV
+  participant "serviceBillingView «boundary»" as UI
+  participant "InventoryService «control»" as INV
+  participant "Repositories «subsystem»" as RP
+  NV->UI: Chọn dòng thuê và số lượng nhận lại
+  UI->INV: returnRental(lineId, qty)
+  INV->RP: lấy BookingServiceLine và Product
+  alt Không phải RENTAL, phiên đã hủy hoặc số trả ngoài 1..còn thuê
+    RP-->INV: Không hợp lệ
+    INV-->UI: Báo lỗi, không hoàn kho
+  else Hợp lệ
+    INV->RP: transaction: tăng returned_quantity + cộng tồn kho
+    RP-->INV: Đã cập nhật
+    INV-->UI: Trả đồ thành công
+  end
+  UI-->NV: Cập nhật số đã trả và tồn kho
+@enduml
+
+@startuml Hinh_6_3_ClassDiagram_ThietKe
+skinparam dpi 145
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #DBF1EA
+skinparam classAttributeIconSize 0
+skinparam nodesep 30
+skinparam ranksep 35
+  interface ICourtService {
+    +listCourts(filter)
+    +saveCourt(data)
+    +toggleMaintenance(courtId)
+    +savePricingRule(data)
+  }
+  interface IBookingService {
+    +checkAvailability(courtId, date, start, end, excludeId)
+    +quotePrice(data)
+    +createBooking(data)
+    +confirm(bookingId, staffId)
+    +checkIn(bookingId)
+    +complete(bookingId)
+    +reschedule(bookingId, data)
+    +cancel(bookingId, reason)
+  }
+  interface IInventoryService {
+    +addService(bookingId, productId, qty)
+    +updateServiceQty(lineId, delta)
+    +removeService(lineId)
+    +returnRental(lineId, qty)
+    +getServiceLines(bookingId)
+    +getUnreturnedRentals(bookingId)
+    +reserveStock(productId, qty)
+    +releaseStock(productId, qty)
+  }
+  interface IBillingService {
+    +createInvoice(bookingId)
+    +recordPayment(invoiceId, data)
+    +getRevenueReport(fromDate, toDate)
+  }
+  class StandardPricing {
+    +calculate(booking, rules)
+    +discountFor(grossFee)
+  }
+  class VipPricing {
+    +calculate(booking, rules)
+    +discountFor(grossFee)
+  }
+  class EventBus {
+    +subscribe(event, handler)
+    +publish(event, data)
+  }
+  class User {
+    -user_id: int
+    -full_name: String
+    -phone: String
+    -role: Role
+    -customer_tier: Tier
+    +updateProfile(fullName, phone)
+    +isStaff(): boolean
+  }
+  class Court {
+    -court_id: int
+    -court_code: String
+    -court_type: CourtType
+    -status: CourtStatus
+    +isAvailable(date, start, end): boolean
+    +toggleMaintenance(): void
+  }
+  class PricingRule {
+    -rule_id: int
+    -day_type: DayType
+    -start_time: Time
+    -end_time: Time
+    -price_per_hour: Money
+    +appliesTo(dayType, time): boolean
+    +calculateFee(start, end): Money
+  }
+  class Booking {
+    -booking_id: int
+    -booking_date: Date
+    -start_time: Time
+    -end_time: Time
+    -court_fee: Money
+    -status: BookingStatus
+    +confirm(staffId): void
+    +checkIn(): void
+    +reschedule(data): void
+    +cancel(reason): void
+    +complete(): void
+  }
+  class Product {
+    -product_id: int
+    -product_name: String
+    -product_type: ProductType
+    -unit_price: Money
+    -stock_quantity: int
+    +hasStock(qty): boolean
+    +decreaseStock(qty): void
+    +increaseStock(qty): void
+  }
+  class BookingServiceLine {
+    -booking_service_id: int
+    -quantity: int
+    -returned_quantity: int
+    -unit_price: Money
+    +changeQuantity(qty): void
+    +markReturned(qty): void
+    +getSubtotal(): Money
+  }
+  class Invoice {
+    -invoice_id: int
+    -court_amount: Money
+    -service_amount: Money
+    -discount_amount: Money
+    -total_amount: Money
+    -payment_status: PaymentStatus
+    +getTotal(): Money
+    +getAmountDue(): Money
+    +applyPayment(amount): void
+  }
+  class Payment {
+    -payment_id: int
+    -amount: Money
+    -payment_method: Method
+    -payment_type: PayType
+    -status: PayStatus
+    +validate(): boolean
+    +printReceipt(): void
+  }
+  class Inventory {
+    +findProduct(productId): Product
+    +updateStock(productId, delta): void
+  }
+
+  StandardPricing <|-- VipPricing
+  IBookingService ..> StandardPricing : uses via DI
+  IBookingService ..> EventBus : publishes
+  IInventoryService ..> IBookingService : checks booking
+  IBillingService ..> IBookingService : gets booking
+  IBillingService ..> IInventoryService : gets services
+  User "1" -- "0..*" Booking : places
+  Court "1" *-- "1..*" PricingRule : pricedBy
+  Court "1" -- "0..*" Booking : bookedIn
+  Booking "1" *-- "0..*" BookingServiceLine : contains
+  Product "1" -- "0..*" BookingServiceLine : orderedAs
+  Inventory "1" o-- "0..*" Product : catalog
+  Booking "1" -- "0..1" Invoice : billedBy
+  Invoice "1" *-- "0..*" Payment : paidBy
+@enduml

@@ -1,0 +1,18 @@
+sequenceDiagram
+  autonumber
+  actor NV as Nhân viên
+  participant UI as serviceBillingView «boundary»
+  participant INV as InventoryService «control»
+  participant RP as Repositories «subsystem»
+  NV->>UI: Chọn dòng thuê và số lượng nhận lại
+  UI->>INV: returnRental(lineId, qty)
+  INV->>RP: lấy BookingServiceLine và Product
+  alt Không phải RENTAL, phiên đã hủy hoặc số trả ngoài 1..còn thuê
+    RP-->>INV: Không hợp lệ
+    INV-->>UI: Báo lỗi, không hoàn kho
+  else Hợp lệ
+    INV->>RP: transaction: tăng returned_quantity + cộng tồn kho
+    RP-->>INV: Đã cập nhật
+    INV-->>UI: Trả đồ thành công
+  end
+  UI-->>NV: Cập nhật số đã trả và tồn kho

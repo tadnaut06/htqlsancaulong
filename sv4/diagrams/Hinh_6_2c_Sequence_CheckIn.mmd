@@ -1,0 +1,21 @@
+sequenceDiagram
+  autonumber
+  actor NV as Nhân viên
+  participant UI as bookingView «boundary»
+  participant BK as BookingService «control»
+  participant RP as Repositories «subsystem»
+  participant EB as EventBus «domain»
+  NV->>UI: Tìm và mở chi tiết phiên
+  UI->>BK: getBooking(bookingId)
+  BK->>RP: bookingRepo.getById(bookingId)
+  RP-->>BK: booking
+  alt Trạng thái CONFIRMED và đúng phiên
+    UI->>BK: checkIn(bookingId)
+    BK->>RP: update(status = CHECKED_IN)
+    BK->>EB: publish(statusChanged)
+    BK-->>UI: Check-in thành công
+    UI-->>NV: Hiển thị phiên đang chơi
+  else Không hợp lệ / đã hủy / đã check-in
+    BK-->>UI: Trả lỗi trạng thái
+    UI-->>NV: Thông báo không thể check-in
+  end

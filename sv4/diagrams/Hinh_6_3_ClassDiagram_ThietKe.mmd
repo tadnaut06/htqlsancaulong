@@ -1,0 +1,145 @@
+classDiagram
+  class ICourtService {
+    <<interface>>
+    +listCourts(filter)
+    +saveCourt(data)
+    +toggleMaintenance(courtId)
+    +savePricingRule(data)
+  }
+  class IBookingService {
+    <<interface>>
+    +checkAvailability(courtId, date, start, end, excludeId)
+    +quotePrice(data)
+    +createBooking(data)
+    +confirm(bookingId, staffId)
+    +checkIn(bookingId)
+    +complete(bookingId)
+    +reschedule(bookingId, data)
+    +cancel(bookingId, reason)
+  }
+  class IInventoryService {
+    <<interface>>
+    +addService(bookingId, productId, qty)
+    +updateServiceQty(lineId, delta)
+    +removeService(lineId)
+    +returnRental(lineId, qty)
+    +getServiceLines(bookingId)
+    +getUnreturnedRentals(bookingId)
+    +reserveStock(productId, qty)
+    +releaseStock(productId, qty)
+  }
+  class IBillingService {
+    <<interface>>
+    +createInvoice(bookingId)
+    +recordPayment(invoiceId, data)
+    +getRevenueReport(fromDate, toDate)
+  }
+  class StandardPricing {
+    +calculate(booking, rules)
+    +discountFor(grossFee)
+  }
+  class VipPricing {
+    +calculate(booking, rules)
+    +discountFor(grossFee)
+  }
+  class EventBus {
+    +subscribe(event, handler)
+    +publish(event, data)
+  }
+  class User {
+    -user_id: int
+    -full_name: String
+    -phone: String
+    -role: Role
+    -customer_tier: Tier
+    +updateProfile(fullName, phone)
+    +isStaff(): boolean
+  }
+  class Court {
+    -court_id: int
+    -court_code: String
+    -court_type: CourtType
+    -status: CourtStatus
+    +isAvailable(date, start, end): boolean
+    +toggleMaintenance(): void
+  }
+  class PricingRule {
+    -rule_id: int
+    -day_type: DayType
+    -start_time: Time
+    -end_time: Time
+    -price_per_hour: Money
+    +appliesTo(dayType, time): boolean
+    +calculateFee(start, end): Money
+  }
+  class Booking {
+    -booking_id: int
+    -booking_date: Date
+    -start_time: Time
+    -end_time: Time
+    -court_fee: Money
+    -status: BookingStatus
+    +confirm(staffId): void
+    +checkIn(): void
+    +reschedule(data): void
+    +cancel(reason): void
+    +complete(): void
+  }
+  class Product {
+    -product_id: int
+    -product_name: String
+    -product_type: ProductType
+    -unit_price: Money
+    -stock_quantity: int
+    +hasStock(qty): boolean
+    +decreaseStock(qty): void
+    +increaseStock(qty): void
+  }
+  class BookingServiceLine {
+    -booking_service_id: int
+    -quantity: int
+    -returned_quantity: int
+    -unit_price: Money
+    +changeQuantity(qty): void
+    +markReturned(qty): void
+    +getSubtotal(): Money
+  }
+  class Invoice {
+    -invoice_id: int
+    -court_amount: Money
+    -service_amount: Money
+    -discount_amount: Money
+    -total_amount: Money
+    -payment_status: PaymentStatus
+    +getTotal(): Money
+    +getAmountDue(): Money
+    +applyPayment(amount): void
+  }
+  class Payment {
+    -payment_id: int
+    -amount: Money
+    -payment_method: Method
+    -payment_type: PayType
+    -status: PayStatus
+    +validate(): boolean
+    +printReceipt(): void
+  }
+  class Inventory {
+    +findProduct(productId): Product
+    +updateStock(productId, delta): void
+  }
+
+  StandardPricing <|-- VipPricing
+  IBookingService ..> StandardPricing : uses via DI
+  IBookingService ..> EventBus : publishes
+  IInventoryService ..> IBookingService : checks booking
+  IBillingService ..> IBookingService : gets booking
+  IBillingService ..> IInventoryService : gets services
+  User "1" -- "0..*" Booking : places
+  Court "1" *-- "1..*" PricingRule : pricedBy
+  Court "1" -- "0..*" Booking : bookedIn
+  Booking "1" *-- "0..*" BookingServiceLine : contains
+  Product "1" -- "0..*" BookingServiceLine : orderedAs
+  Inventory "1" o-- "0..*" Product : catalog
+  Booking "1" -- "0..1" Invoice : billedBy
+  Invoice "1" *-- "0..*" Payment : paidBy

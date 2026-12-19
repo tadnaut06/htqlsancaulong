@@ -1,0 +1,22 @@
+sequenceDiagram
+  autonumber
+  actor NV as Nhân viên / Khách hàng
+  participant UI as bookingView «boundary»
+  participant BK as BookingService «control»
+  participant EB as EventBus «domain»
+  participant INV as InventoryService «control»
+  participant RP as Repositories «subsystem»
+  NV->>UI: Xác nhận hủy, kèm lý do nếu có
+  UI->>BK: cancel(bookingId, reason)
+  BK->>RP: kiểm tra booking và trạng thái
+  alt Không có quyền hoặc phiên ngoài PENDING và CONFIRMED
+    BK-->>UI: Báo không thể hủy
+  else Được phép hủy
+    BK->>RP: update(status = CANCELLED, note)
+    BK->>EB: publish(statusChanged)
+    EB->>INV: onStatusChanged(booking, from, CANCELLED)
+    INV->>RP: Hoàn kho một lần cho từng dòng: quantity − returned_quantity
+    INV-->>EB: Hoàn kho thành công
+    BK-->>UI: Hủy lịch thành công
+  end
+  UI-->>NV: Hiển thị kết quả

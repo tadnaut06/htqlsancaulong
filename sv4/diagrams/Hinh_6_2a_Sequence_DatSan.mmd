@@ -1,0 +1,35 @@
+sequenceDiagram
+  autonumber
+  actor KH as Khách hàng / Nhân viên
+  participant UI as bookingView «boundary»
+  participant BS as BookingService «control»
+  participant ST as PricingStrategy «domain»
+  participant RP as Repositories «subsystem»
+  participant EB as EventBus «domain»
+
+  KH->>UI: Chọn sân, ngày, giờ bắt đầu và kết thúc
+  UI->>BS: checkAvailability(courtId, date, start, end)
+  BS->>RP: courtRepo.getById(courtId) & bookingRepo.getAll()
+  alt Sân bảo trì hoặc trùng khung giờ
+    BS-->>UI: false
+    UI-->>KH: Hiển thị cảnh báo "Trùng lịch / Bảo trì"
+  else Sân trống hợp lệ
+    BS-->>UI: true
+    UI->>BS: quotePrice(customerId, courtId, date, start, end)
+    BS->>ST: selectPricingStrategy(customer).calculate(slot, rules)
+    ST-->>BS: { grossFee, discountAmount, netFee }
+    BS-->>UI: Hiển thị giá gốc, chiết khấu VIP và dự kiến
+    KH->>UI: Xác nhận tạo đơn đặt sân
+    UI->>BS: createBooking({customerId, courtId, date, start, end, staffId})
+    BS->>RP: Kiểm tra lại và lưu phiên trong giao dịch
+    alt Khung giờ vừa bị chiếm
+      RP-->>BS: Từ chối lưu
+      BS-->>UI: Yêu cầu chọn lịch khác
+      UI-->>KH: Hiển thị lịch mới
+    else Lưu thành công
+      RP-->>BS: PENDING nếu tự đặt, CONFIRMED nếu đặt hộ
+    BS->>EB: publish("statusChanged", {booking, from: null, to})
+    BS-->>UI: Trả về booking mới
+    UI-->>KH: Thông báo đặt sân thành công
+    end
+  end

@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  actor NV as Nhân viên
+  participant UI as serviceBillingView «boundary»
+  participant INV as InventoryService «control»
+  participant BK as BookingService «control»
+  participant RP as Repositories «subsystem»
+  NV->>UI: Chọn phiên và sản phẩm, nhập số lượng
+  UI->>BK: getBooking(bookingId)
+  BK-->>UI: Trạng thái phiên
+  UI->>INV: addService(bookingId, productId, qty)
+  INV->>RP: kiểm tra product, stock và booking
+  alt Phiên không CONFIRMED/CHECKED_IN hoặc thiếu hàng/số lượng sai
+    RP-->>INV: Không hợp lệ
+    INV-->>UI: Báo lỗi, không thay đổi dữ liệu
+  else Hợp lệ
+    INV->>RP: Trừ tồn và ghi BookingServiceLine trong một giao dịch
+    alt Lỗi ghi hoặc thiếu tồn khi lưu
+      RP-->>INV: Hoàn tác cả hai thay đổi
+      INV-->>UI: Báo lỗi và giữ đơn cũ
+    else Ghi thành công
+      RP-->>INV: Dòng dịch vụ mới
+      INV-->>UI: Cập nhật đơn và tồn kho
+    end
+  end
+  UI-->>NV: Hiển thị đơn dịch vụ
