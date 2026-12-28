@@ -1,0 +1,39 @@
+@startuml Hinh_6_7_Subsystem_EventBus
+' Hình 6.7 — Phụ thuộc một chiều giữa các Phân hệ (Subsystem) và EventBus
+skinparam backgroundColor #FFFFFF
+skinparam dpi 200
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam padding 8
+skinparam ArrowThickness 1.8
+skinparam nodesep 50
+skinparam ranksep 52
+
+title <b>Phụ thuộc một chiều giữa các Phân hệ (Subsystem) & Kênh sự kiện</b>
+
+rectangle "<b>Phân hệ Thanh toán</b>\n<color:#1D4ED8>IBillingService</color>\n<size:11>Lập hóa đơn • Thu tiền • Báo cáo</size>" as BILL #EFF6FF;line:1D4ED8;text:0F172A
+
+rectangle "<b>Phân hệ Sân & Bảng giá</b>\n<color:#475569>ICourtService</color>\n<size:11>Danh mục sân • Quy tắc giá</size>\n<size:10><i>(Hoạt động độc lập)</i></size>" as COURT #F8FAFC;line:475569;text:0F172A
+
+rectangle "<b>Phân hệ Kho & Dịch vụ</b>\n<color:#15803D>IInventoryService</color>\n<size:11>Gọi dịch vụ • Thuê & trả vợt</size>" as INV #ECFDF5;line:15803D;text:0F172A
+
+rectangle "<b>Phân hệ Đặt sân</b>\n<color:#DCFCE7>IBookingService</color>\n<size:11>Kiểm tra trống • Đặt sân • Check-in • Hủy</size>" as BOOK #15803D;line:14532D;text:FFFFFF
+
+usecase "<b>Kênh sự kiện</b>\n<b>(EventBus)</b>\n<size:11>Tầng Nghiệp vụ lõi</size>" as EB #FEF9C3;line:B45309;text:0F172A
+
+BILL -[#15803D]-> INV : " Lấy dòng dịch vụ &\n kiểm tra vợt chưa trả"
+BILL -[#15803D]-> BOOK : " Lấy thông tin phiên &\n đóng phiên (complete)"
+INV -[#15803D]-> BOOK : " Kiểm tra phiên hợp lệ\n (getBooking)"
+
+BOOK -[#B45309,dashed]-> EB : " Phát sự kiện\n (statusChanged)"
+EB -[#B45309,dashed]-> INV : " Nhận sự kiện hủy\n (tự động hoàn kho)"
+
+BILL -[hidden]right- COURT
+
+legend bottom center
+  <color:#15803D><b>———></b></color> Gọi trực tiếp qua Interface (một chiều, không vòng lặp)    |    <color:#B45309><b>- - - -></b></color> Giao tiếp sự kiện qua EventBus (tránh phụ thuộc ngược)
+endlegend
+
+@enduml

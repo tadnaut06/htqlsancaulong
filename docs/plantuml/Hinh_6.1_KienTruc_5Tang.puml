@@ -1,0 +1,41 @@
+@startuml Hinh_6_1_KienTruc_5Tang
+' Hình 6.1 — Kiến trúc phân tầng nới lỏng (5 tầng)
+skinparam backgroundColor #FFFFFF
+skinparam dpi 200
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam padding 8
+skinparam ArrowColor #334155
+skinparam ArrowThickness 1.8
+skinparam nodesep 55
+skinparam ranksep 52
+
+title <b>Kiến trúc phân tầng nới lỏng — Hệ thống Cầu Lông Pro</b>
+
+rectangle "<b>1. Tầng Giao diện (Presentation)</b>\nHiển thị web tiếng Việt (9 màn hình) • Phân quyền theo vai trò\n<size:11><i>Đăng nhập, Tổng quan, Tra cứu, Sân, Bảng giá, Đặt sân, Dịch vụ, Báo cáo, Demo</i></size>" as P #ECFDF5;line:15803D;text:0F172A
+
+rectangle "<b>Điểm khởi tạo tập trung (Composition Root)</b>\n<i>application/container.js</i> — Khởi tạo dịch vụ, tiêm phụ thuộc & đăng ký sự kiện" as C #F1F5F9;line:475569;text:0F172A
+
+rectangle "<b>2. Tầng Ứng dụng (Application / Service)</b>\nĐiều phối luồng nghiệp vụ: Đăng nhập • Đặt sân • Kho & Dịch vụ • Thanh toán" as A #15803D;line:14532D;text:FFFFFF
+
+together {
+  rectangle "<b>3. Tầng Nghiệp vụ lõi (Domain)</b>\n• Luật tính giá theo khung giờ & hạng khách\n• Vòng đời 5 trạng thái đặt sân\n• Kiểm tra trùng lịch & Kênh sự kiện (EventBus)" as D #FEF9C3;line:B45309;text:0F172A
+
+  rectangle "<b>4. Tầng Truy cập dữ liệu (Data Access)</b>\n• Đọc / ghi bản sao dữ liệu qua Repository\n• Quản lý phiên đăng nhập\n• Không chứa luật nghiệp vụ" as R #EFF6FF;line:1D4ED8;text:0F172A
+}
+
+database "<b>5. Cơ sở dữ liệu (Database)</b>\nBản demo: dữ liệu bộ nhớ (mockData)\nTriển khai thực tế: <b>PostgreSQL (8 bảng chuẩn hóa)</b>" as DB #F8FAFC;line:334155;text:0F172A
+
+P -down-> C : " Chỉ gọi qua 1 điểm vào"
+C -down-> A : " Khởi tạo & tiêm phụ thuộc"
+A -down-> D : " Gọi luật nghiệp vụ"
+A -down-> R : " Đọc / ghi trực tiếp (nới lỏng)"
+R -down-> DB : " Truy vấn dữ liệu"
+
+legend bottom center
+  <b>Nguyên tắc:</b> Phụ thuộc chỉ đi một chiều từ trên xuống • Tầng Nghiệp vụ lõi (Domain) hoàn toàn độc lập.
+endlegend
+
+@enduml

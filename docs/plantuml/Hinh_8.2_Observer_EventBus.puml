@@ -1,0 +1,46 @@
+@startuml Hinh_8_2_Observer_EventBus
+' Hình 8.2 — Mẫu thiết kế Observer cài đặt qua EventBus
+skinparam backgroundColor #FFFFFF
+skinparam dpi 200
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam padding 8
+skinparam ArrowThickness 1.8
+skinparam nodesep 36
+skinparam ranksep 65
+left to right direction
+
+title <b>Mẫu thiết kế Observer (Publish–Subscribe) qua Kênh sự kiện EventBus</b>
+
+rectangle "<b>Dịch vụ Đặt sân</b>\n<i>BookingService (Bên phát)</i>" as BS #15803D;line:14532D;text:FFFFFF
+
+rectangle "<b>Điểm khởi tạo</b>\n<i>container.js (Composition Root)</i>" as CT #F1F5F9;line:475569;text:0F172A
+
+usecase "<b>Kênh sự kiện</b>\n<b>(EventBus)</b>\n<size:11>Tầng Nghiệp vụ lõi</size>" as EB #FEF9C3;line:B45309;text:0F172A
+
+together {
+  rectangle "<b>1. Bộ cập nhật lịch sân</b>\n<i>ScheduleListener</i>\n<size:11>Mở lại khung giờ trống trên lịch</size>" as SL #F8FAFC;line:475569;text:0F172A
+
+  rectangle "<b>2. Dịch vụ Kho hàng</b>\n<i>InventoryService</i>\n<size:11>Tự động hoàn kho khi hủy (CANCELLED)</size>" as IS #ECFDF5;line:15803D;text:0F172A
+
+  rectangle "<b>3. Bộ ghi thông báo</b>\n<i>NotificationListener</i>\n<size:11>Ghi nhật ký thông báo tiếng Việt</size>" as NL #EFF6FF;line:1D4ED8;text:0F172A
+}
+
+SL -[hidden]right- IS
+IS -[hidden]right- NL
+
+BS -[#15803D]-> EB : " Phát sự kiện\n (publish statusChanged)"
+CT -[#B45309,dashed]-> EB : " Đăng ký 3 bên nhận\n (subscribe khi khởi động)"
+
+EB -[#15803D]-> SL : " Báo đổi lịch"
+EB -[#15803D]-> IS : " Báo hoàn kho"
+EB -[#15803D]-> NL : " Báo ghi nhật ký"
+
+legend bottom center
+  <b>Lợi ích:</b> Thêm bên nhận mới không cần sửa BookingService • Mỗi handler bọc trong <i>try/catch</i> để cô lập lỗi.
+  <b>Đánh đổi:</b> Khó truy vết luồng trực tiếp; khi lên CSDL thật cần kết hợp <i>Transactional Outbox + retry</i>.
+endlegend
+
+@enduml

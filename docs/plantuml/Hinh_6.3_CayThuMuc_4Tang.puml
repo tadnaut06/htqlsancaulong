@@ -1,0 +1,53 @@
+@startuml Hinh_6_3_CayThuMuc_4Tang
+' Hình 6.3 — Tổ chức cây thư mục mã nguồn theo 04 tầng kiến trúc
+skinparam backgroundColor #FFFFFF
+skinparam dpi 200
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam packageStyle folder
+skinparam padding 6
+skinparam nodesep 24
+skinparam ranksep 26
+
+title <b>Tổ chức mã nguồn theo 04 tầng kiến trúc (Thư mục sv5/ — 20 tệp)</b>
+
+folder "sv5/  (Thư mục gốc mã nguồn phân tầng)" as ROOT #F8FAFC {
+
+  folder "1. presentation/  — Tầng Giao diện (8 tệp)" as P #ECFDF5 {
+    file "theme.css (Giao diện dùng chung)" as p1 #FFFFFF
+    file "login.html / login.js (Đăng nhập)" as p2 #FFFFFF
+    file "report.html / report.js (Báo cáo doanh thu)" as p3 #FFFFFF
+    file "dashboard.html • booking.html • demo.html" as p4 #FFFFFF
+  }
+
+  folder "2. application/  — Tầng Ứng dụng (7 tệp)" as A #DCFCE7 {
+    file "container.js (Điểm khởi tạo & tiêm DI)" as a1 #FFFFFF
+    file "interfaces.js • listeners.js" as a2 #FFFFFF
+    file "authService.js • bookingService.js" as a3 #FFFFFF
+    file "inventoryService.js • billingService.js" as a4 #FFFFFF
+  }
+
+  folder "3. domain/  — Tầng Nghiệp vụ lõi (3 tệp)" as D #FEF9C3 {
+    file "bookingStatus.js (Vòng đời 5 trạng thái)" as d1 #FFFFFF
+    file "pricingStrategy.js (Chiến lược tính giá)" as d2 #FFFFFF
+    file "eventBus.js (Kênh sự kiện Observer)" as d3 #FFFFFF
+  }
+
+  folder "4. data/  — Tầng Dữ liệu (2 tệp)" as R #EFF6FF {
+    file "repositories.js (8 kho đọc/ghi dữ liệu)" as r1 #FFFFFF
+    file "mockData.js (Dữ liệu mẫu 8 bảng)" as r2 #FFFFFF
+  }
+}
+
+P -[hidden]down- A
+A -[hidden]down- D
+D -[hidden]down- R
+
+legend bottom center
+  <i>Mọi trang ở <b>presentation/</b> chỉ kết nối qua <b>application/container.js</b>.</i>
+  <i>Bản demo hợp nhất toàn nhóm (09 màn hình) chạy trực tiếp tại <b>index.html</b>.</i>
+endlegend
+
+@enduml

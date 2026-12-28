@@ -1,0 +1,73 @@
+@startuml Hinh_6_2_Sequence_HuyDatSan_EventBus
+' Hình 6.2 — Luồng hủy đặt sân qua các tầng & EventBus
+skinparam backgroundColor #FFFFFF
+skinparam dpi 200
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam sequenceMessageAlign center
+skinparam ArrowColor #15803D
+skinparam ArrowThickness 1.5
+skinparam LifeLineBorderColor #64748B
+skinparam LifeLineBackgroundColor #F8FAFC
+skinparam ParticipantBorderColor #334155
+autonumber
+
+title <b>Trình tự hủy đặt sân qua các tầng & Kênh sự kiện (EventBus)</b>
+
+participant "Giao diện\n(Presentation)" as UI #ECFDF5
+participant "<color:#FFFFFF><b>Dịch vụ Đặt sân</b>\n<color:#DCFCE7>(BookingService)" as BS #15803D
+participant "Nghiệp vụ lõi\n(Trạng thái)" as DM #FEF9C3
+participant "Truy cập DL\n(Repositories)" as RP #EFF6FF
+participant "Kênh sự kiện\n(EventBus)" as EB #FEF9C3
+participant "Cập nhật lịch\n(Schedule)" as SL #F1F5F9
+participant "<color:#FFFFFF><b>Dịch vụ Kho</b>\n<color:#DCFCE7>(Inventory)" as IS #15803D
+participant "Thông báo\n(Notification)" as NL #F1F5F9
+
+UI -> BS : Yêu cầu hủy đặt sân — cancel(bookingId)
+activate UI
+activate BS
+
+BS -> DM : Kiểm tra chuyển trạng thái (CONFIRMED → CANCELLED)
+activate DM
+DM --> BS : Hợp lệ
+deactivate DM
+
+BS -> RP : Cập nhật trạng thái đã hủy (CANCELLED)
+activate RP
+RP --> BS : Đã lưu thành công
+deactivate RP
+
+note over BS, EB
+  Chỉ phát sự kiện <b>SAU</b> khi trạng thái CANCELLED đã được lưu
+end note
+
+BS -> EB : Phát sự kiện đổi trạng thái (statusChanged)
+activate EB
+
+EB -> SL : Báo cập nhật lịch sân
+activate SL
+SL --> EB : Mở lại khung giờ trống
+deactivate SL
+
+EB -> IS : Báo kiểm tra & hoàn kho dịch vụ
+activate IS
+IS -> RP : Hoàn kho số lượng chưa trả (số thuê − đã trả)
+activate RP
+RP --> IS : Đã cộng lại tồn kho
+deactivate RP
+IS --> EB : Hoàn tất hoàn kho
+deactivate IS
+
+EB -> NL : Báo ghi nhật ký thông báo
+activate NL
+NL --> EB : Đã ghi thông báo hủy
+deactivate NL
+
+deactivate EB
+BS --> UI : Thông báo hủy đặt sân thành công
+deactivate BS
+deactivate UI
+
+@enduml

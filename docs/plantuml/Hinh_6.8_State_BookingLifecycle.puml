@@ -1,0 +1,48 @@
+@startuml Hinh_6_8_State_BookingLifecycle
+' Hình 6.8 — Vòng đời 05 trạng thái phiên đặt sân (State Diagram)
+skinparam backgroundColor #FFFFFF
+skinparam dpi 200
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam padding 8
+skinparam ArrowThickness 1.8
+skinparam ArrowColor #15803D
+skinparam nodesep 50
+skinparam ranksep 48
+
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderThickness 2
+  RoundCorner 14
+  FontStyle bold
+}
+
+hide empty description
+title <b>Vòng đời 05 trạng thái phiên đặt sân (Booking Lifecycle)</b>
+
+state "Chờ xác nhận\n(PENDING)" as PENDING #FEF9C3;line:B45309;text:78350F
+state "Đã xác nhận\n(CONFIRMED)" as CONFIRMED #EFF6FF;line:1D4ED8;text:1E3A8A
+state "Đang sử dụng\n(CHECKED_IN)" as CHECKED_IN #ECFDF5;line:15803D;text:14532D
+state "Đã hoàn thành\n(COMPLETED)" as COMPLETED #15803D;line:14532D;text:FFFFFF
+state "Đã hủy\n(CANCELLED)" as CANCELLED #FEF2F2;line:DC2626;text:991B1B
+
+[*] -right-> PENDING : Khách tự đặt
+[*] -down-> CONFIRMED : Nhân viên đặt hộ
+
+PENDING -right-> CONFIRMED : Xác nhận (confirm)
+CONFIRMED -right-> CHECKED_IN : Nhận sân (checkIn)
+CHECKED_IN -down-> COMPLETED : Tất toán đủ (PAID)\n→ complete()
+
+PENDING -[#DC2626]-> CANCELLED : Hủy lịch (cancel)
+CONFIRMED -[#DC2626]-> CANCELLED : Hủy lịch (cancel)\n+ Tự hoàn kho
+
+CANCELLED -[#DC2626]-> [*]
+COMPLETED -[#15803D]-> [*]
+
+legend bottom center
+  <i>Mọi chuyển trạng thái được kiểm duyệt bởi <b>canTransition()</b> trong <b>domain/bookingStatus.js</b>.</i>
+  <i>Trạng thái phiên đặt sân độc lập với trạng thái thanh toán hóa đơn (UNPAID / PARTIAL / PAID).</i>
+endlegend
+
+@enduml

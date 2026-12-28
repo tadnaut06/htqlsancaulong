@@ -1,0 +1,53 @@
+@startuml Hinh_8_1_Strategy_DI
+' Hình 8.1 — Dependency Injection kết hợp Strategy tính tiền sân
+skinparam backgroundColor #FFFFFF
+skinparam dpi 200
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowThickness 1.8
+skinparam padding 6
+skinparam nodesep 60
+skinparam ranksep 52
+skinparam roundcorner 10
+
+title <b>Mẫu thiết kế Dependency Injection kết hợp Strategy (Tính giá sân)</b>
+
+class "BookingService\n(Dịch vụ Đặt sân)" as BS #ECFDF5;line:15803D {
+  - #selectStrategy : Hàm chọn giá
+  --
+  + quotePrice(dữ_liệu)
+  + createBooking(dữ_liệu)
+  + reschedule(mã_phiên, dữ_liệu)
+}
+
+class "<<Hàm chọn chiến lược>>\nselectPricingStrategy" as Selector #FEF9C3;line:B45309 {
+  Đầu vào: Hạng khách (customer_tier)
+  --
+  Trả về bộ tính giá tương ứng
+}
+
+class "StandardPricing\n(Giá tiêu chuẩn)" as STD #EFF6FF;line:1D4ED8 {
+  + calculate(phiên, bảng_giá)
+  --
+  Tính tiền sân theo từng khung giờ
+}
+
+class "VipPricing\n(Giá thành viên VIP)" as VIP #ECFDF5;line:15803D {
+  + calculate(phiên, bảng_giá)
+  --
+  Kế thừa StandardPricing & giảm 10%
+}
+
+BS -right-> Selector : " Tiêm qua hàm khởi tạo (DI)\n từ container.js"
+Selector -[#15803D,dashed]-> STD : " Khách thường\n (STANDARD — 0%)"
+Selector -[#15803D,dashed]-> VIP : " Khách VIP\n (VIP — giảm 10%)"
+VIP -[#15803D]-|> STD : " Kế thừa (extends)"
+
+legend bottom center
+  <i>Ví dụ (10:00–12:00 ngày thường, 75.000đ/giờ): Khách thường = <b>150.000đ</b> • Khách VIP = <b>135.000đ</b>.</i>
+  <i>Ghi chú: Mã nguồn SV5 gốc đặt tên lớp là <b>LoyalPricing</b>; Slide 39 & Mục 6.3 thống nhất gọi <b>VipPricing</b>.</i>
+endlegend
+
+@enduml
