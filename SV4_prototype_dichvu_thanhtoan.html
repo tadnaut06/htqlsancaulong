@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đơn dịch vụ &amp; Thanh toán</title>
+<style>
+:root{--g:#15803d;--n:#0f2a5c;--bg:#fff;--line:#dbe3ee}
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;color:var(--n);background:var(--bg)}
+header{background:var(--n);color:#fff;padding:14px 20px;font-size:18px;font-weight:600}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;padding:16px}
+section{border:1px solid var(--line);border-radius:10px;padding:14px}h2{font-size:15px;margin:0 0 10px;color:var(--g)}
+button,select,input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--n)}
+button{cursor:pointer}button.p{background:var(--g);color:#fff;border-color:var(--g);width:100%;margin-top:8px}
+button:disabled{opacity:.45;cursor:default}.r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.t{font-size:18px;font-weight:700}#msg{min-height:20px;color:#b91c1c}select,input{width:100%;margin-bottom:8px}
+</style></head><body>
+<header>Đơn dịch vụ &amp; Thanh toán</header>
+<main>
+<section><h2>Phiên đang chơi (dữ liệu mẫu)</h2>
+<select id="bk"><option value="120000">Sân 1 · Nguyễn A · 18:00–19:00</option><option value="240000">Sân 3 · Trần B · 17:00–19:00</option></select>
+<h2>Sản phẩm</h2><div id="prods"></div></section>
+<section><h2>Đơn dịch vụ</h2><div id="order"></div><div id="msg" role="status"></div></section>
+<section><h2>Thanh toán</h2>
+<div class="r"><span>Tiền sân</span><span id="court"></span></div>
+<div class="r"><span>Tiền dịch vụ</span><span id="serv"></span></div>
+<div class="r t"><span>Còn phải trả</span><span id="due"></span></div>
+<p><select id="method"><option>Tiền mặt</option><option>Chuyển khoản (nhân viên xác nhận)</option></select>
+<input id="amt" type="number" min="0" step="1000" placeholder="Số tiền nhận (đ)"></p>
+<button class="p" id="pay">Xác nhận thanh toán</button><p id="rcp"></p></section>
+</main>
+<script>
+const P=[{n:'Nước suối',p:10000,s:40},{n:'Ống cầu lông',p:220000,s:6},{n:'Thuê vợt',p:30000,s:8,rent:true}];
+const $=i=>document.getElementById(i),f=v=>v.toLocaleString('vi-VN')+' đ';
+let S={};
+const sess=()=>S[$('bk').selectedIndex]??={q:[0,0,0],ret:0,paid:0,locked:false};
+function draw(){
+ const o=sess(),court=+$('bk').value,serv=o.q.reduce((a,q,i)=>a+q*P[i].p,0),due=court+serv-o.paid,done=due<=0;
+ $('prods').innerHTML=P.map((p,i)=>`<div class="r"><span>${p.n}<br><small>${f(p.p)} · còn ${p.s}</small></span><button onclick="add(${i},1)" ${o.locked||!p.s?'disabled':''}>Thêm</button></div>`).join('');
+ $('order').innerHTML=P.map((p,i)=>o.q[i]?`<div class="r"><span>${p.n} × ${o.q[i]}${p.rent?`<br><small>đã trả ${o.ret}</small>`:''}</span><span>${f(o.q[i]*p.p)} <button onclick="add(${i},-1)" ${o.locked?'disabled':''} aria-label="Bớt">−</button>${p.rent&&o.ret<o.q[i]?' <button onclick="giveBack()">Nhận lại vợt</button>':''}</span></div>`:'').join('')||'<p>Chưa gọi dịch vụ.</p>';
+ $('court').textContent=f(court);$('serv').textContent=f(serv);$('due').textContent=f(Math.max(due,0));
+ $('pay').disabled=done;
+}
+function add(i,d){const o=sess();if(d<0&&P[i].rent&&o.q[i]<=o.ret){$('msg').textContent='Vợt đã trả, không thể bớt.';return}
+ o.q[i]+=d;P[i].s-=d;$('msg').textContent='';draw()}
+function giveBack(){const o=sess();o.ret++;P[2].s++;$('msg').textContent='';draw()}
+$('pay').onclick=()=>{const o=sess(),a=+$('amt').value,due=+$('bk').value+o.q.reduce((t,q,i)=>t+q*P[i].p,0)-o.paid;
+ if(o.ret<o.q[2]){$('rcp').textContent='Còn vợt chưa trả, chưa thể thanh toán.';return}
+ if(a<=0){$('rcp').textContent='Nhập số tiền lớn hơn 0.';return}
+ o.locked=true;o.paid+=Math.min(a,due);$('amt').value='';
+ $('rcp').textContent=a>=due?`Đã thanh toán đủ. Tiền thừa: ${f(a-due)}. Lượt đặt sân đã hoàn thành.`:`Thanh toán một phần, còn thiếu ${f(due-a)}.`;draw()};
+$('bk').onchange=()=>{$('msg').textContent=$('rcp').textContent='';$('amt').value='';draw()};
+draw();
+</script></body></html>

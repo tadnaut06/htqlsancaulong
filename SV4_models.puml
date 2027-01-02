@@ -1,0 +1,231 @@
+@startuml SV4_UseCase
+left to right direction
+actor "Khách hàng" as KH
+actor "Nhân viên quản lý" as NV
+actor "Quản trị viên" as QT
+rectangle "Hệ thống quản lý sân cầu lông" {
+  usecase "Gọi dịch vụ\n(nước, cầu, vợt)" as DV
+  usecase "Kiểm tra tồn kho" as TK
+  usecase "Trả vợt thuê" as TV
+  usecase "Thanh toán hóa đơn" as TT
+  usecase "Quản lý sản phẩm và kho" as SP
+}
+KH -- DV
+DV ..> TK : <<include>>
+DV -- NV
+TV -- NV
+TT -- NV
+SP -- QT
+NV <|-- QT
+@enduml
+
+@startuml SV4_Activity_GoiDichVu
+|Khách hàng|
+start
+:Yêu cầu dịch vụ;
+|Nhân viên quản lý|
+:Chọn lượt đặt sân đang chơi;
+|Hệ thống|
+if (Sân đang chơi?) then (Có)
+  repeat
+    |Nhân viên quản lý|
+    repeat
+      :Chọn sản phẩm, nhập số lượng;
+      |Hệ thống|
+      :Kiểm tra số lượng và tồn kho;
+    repeat while (Hợp lệ và đủ kho?) is (Không) not (Có)
+    |Nhân viên quản lý|
+    :Xác nhận;
+    |Hệ thống|
+    :Lưu dòng dịch vụ và trừ kho\n(một giao dịch);
+  repeat while (Gọi thêm?) is (Có) not (Không)
+  :Hiển thị đơn dịch vụ;
+else (Không)
+  :Thông báo không thể gọi dịch vụ;
+endif
+stop
+@enduml
+
+@startuml SV4_Activity_ThanhToan
+|Khách hàng|
+start
+:Yêu cầu thanh toán;
+|Nhân viên quản lý|
+:Chọn lượt đặt sân;
+if (Còn đồ thuê chưa trả?) then (Có)
+  :Thực hiện Trả vợt thuê;
+  |Hệ thống|
+  :Cộng lại tồn kho;
+  if (Đã trả đủ?) then (Không)
+    :Tạm dừng thanh toán;
+    stop
+  else (Có)
+  endif
+else (Không)
+endif
+|Hệ thống|
+:Tính tiền sân và dịch vụ;
+:Tạo hóa đơn Chưa thanh toán;
+repeat
+  |Khách hàng|
+  :Chọn phương thức, trả tiền;
+  |Nhân viên quản lý|
+  :Kiểm tra và nhập số tiền nhận;
+  |Hệ thống|
+  if (Số tiền > 0?) then (Có)
+    :Ghi khoản thu, cập nhật hóa đơn;
+  else (Không)
+    :Giữ nguyên hóa đơn;
+  endif
+repeat while (Đã trả đủ?) is (Không) not (Có)
+:Hóa đơn Đã thanh toán, lượt đặt sân Đã hoàn thành;
+:Hiển thị biên lai, tiền thừa;
+stop
+@enduml
+
+@startuml SV4_Sequence_ThanhToan
+autonumber
+actor "Nhân viên quản lý" as NV
+boundary CheckoutScreen as UI
+control BillingController as C
+entity Booking as B
+entity BookingService as S
+entity PricingRule as R
+entity Invoice as I
+entity Payment as P
+NV -> UI : chọn lượt đặt sân
+UI -> C : openCheckout(bookingId)
+C -> B : getDetails()
+B --> C : booking
+C -> S : findByBooking(bookingId)
+S --> C : danh sách dịch vụ
+alt còn vợt chưa trả (UC Trả vợt thuê)
+  C --> UI : cảnh báo
+  UI --> NV : yêu cầu ghi nhận trả
+  NV -> UI : xác nhận đã nhận lại
+  UI -> C : returnItems(bookingId)
+  C -> S : markReturned(quantity)
+end
+C -> R : calculateCourtFee(courtId, start, end)
+R --> C : tiền sân
+C -> I : create(bookingId, courtAmount, serviceAmount)
+I --> C : hóa đơn UNPAID
+C --> UI : chi tiết hóa đơn
+UI --> NV : hiển thị tổng tiền
+loop đến khi trả đủ
+  NV -> UI : nhập số tiền, phương thức
+  UI -> C : pay(invoiceId, amount, method)
+  alt số tiền hợp lệ
+    C -> P : create(invoiceId, amount, method)
+    C -> I : applyPayment(amount)
+    I --> C : trạng thái, số còn thiếu
+    opt hóa đơn PAID
+      C -> B : complete()
+    end
+    C --> UI : kết quả, tiền thừa
+  else số tiền <= 0
+    C --> UI : báo lỗi
+  end
+  UI --> NV : hiển thị kết quả
+end
+@enduml
+
+@startuml SV4_ClassDiagram
+abstract class User {
+  -userId: int
+  -username: String
+  -passwordHash: String
+  -fullName: String
+  -phone: String
+  +authenticate(password): boolean
+  +updateProfile(fullName, phone)
+}
+class Customer {
+  +requestBooking(courtId, start, end): Booking
+  +viewHistory(): List<Booking>
+}
+class Staff {
+  +checkIn(booking)
+  +confirmPayment(invoice, amount, method)
+}
+class Admin {
+  +manageProduct(product)
+  +managePricing(rule)
+}
+class Court {
+  -courtId: int
+  -name: String
+  -status: CourtStatus
+  +isAvailable(start, end): boolean
+}
+class PricingRule {
+  -ruleId: int
+  -startTime: Time
+  -endTime: Time
+  -dayType: DayType
+  -pricePerHour: Money
+  +appliesTo(time): boolean
+  +calculateFee(start, end): Money
+}
+class Booking {
+  -bookingId: int
+  -startTime: DateTime
+  -endTime: DateTime
+  -status: BookingStatus
+  +checkIn()
+  +addService(product, quantity): BookingService
+  +removeService(lineId)
+  +getServiceTotal(): Money
+  +complete()
+  +cancel()
+}
+class BookingService {
+  -lineId: int
+  -quantity: int
+  -returnedQty: int
+  -unitPrice: Money
+  +changeQuantity(quantity)
+  +markReturned(quantity)
+  +getSubtotal(): Money
+}
+class Product {
+  -productId: int
+  -name: String
+  -type: ProductType
+  -unitPrice: Money
+  -stockQty: int
+  +hasStock(quantity): boolean
+  +decreaseStock(quantity)
+  +increaseStock(quantity)
+}
+class Invoice {
+  -invoiceId: int
+  -courtAmount: Money
+  -serviceAmount: Money
+  -status: InvoiceStatus
+  -createdAt: DateTime
+  +getTotal(): Money
+  +getAmountDue(): Money
+  +applyPayment(amount)
+  +voidInvoice()
+}
+class Payment {
+  -paymentId: int
+  -amount: Money
+  -method: PaymentMethod
+  -paidAt: DateTime
+  +validate(): boolean
+  +printReceipt()
+}
+User <|-- Customer
+User <|-- Staff
+Staff <|-- Admin
+Customer "1" -- "0..*" Booking : places
+Court "1" -- "0..*" Booking : isBookedIn
+Court "1" *-- "1..*" PricingRule : pricedBy
+Booking "1" *-- "0..*" BookingService : contains
+Product "1" -- "0..*" BookingService : orderedAs
+Booking "1" -- "0..1" Invoice : billedBy
+Invoice "1" *-- "0..*" Payment : paidBy
+Staff "1" -- "0..*" Invoice : issues
+@enduml
